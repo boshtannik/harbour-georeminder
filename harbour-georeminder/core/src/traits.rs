@@ -24,10 +24,11 @@ impl LocationSample {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum GpsState {
     On,
+    #[default]
     Off,
     NoPermission,
 }
