@@ -15,6 +15,7 @@ pub enum PollInterval {
     S5,
     S30,
     S60,
+    S120,
 }
 
 impl PollInterval {
@@ -24,6 +25,7 @@ impl PollInterval {
             PollInterval::S5 => 5,
             PollInterval::S30 => 30,
             PollInterval::S60 => 60,
+            PollInterval::S120 => 120,
         }
     }
 
@@ -35,6 +37,7 @@ impl PollInterval {
             PollInterval::S5 => 1.0,
             PollInterval::S30 => 1.5,
             PollInterval::S60 => 2.0,
+            PollInterval::S120 => 3.0,
         }
     }
 
@@ -44,6 +47,7 @@ impl PollInterval {
             "5" => Ok(PollInterval::S5),
             "30" => Ok(PollInterval::S30),
             "60" => Ok(PollInterval::S60),
+            "120" => Ok(PollInterval::S120),
             _ => Err(CoreError::new("unsupported poll interval")),
         }
     }
@@ -112,6 +116,7 @@ mod tests {
         assert_eq!(PollInterval::S5.secs(), 5);
         assert_eq!(PollInterval::S30.secs(), 30);
         assert_eq!(PollInterval::S60.secs(), 60);
+        assert_eq!(PollInterval::S120.secs(), 120);
     }
 
     #[test]
@@ -120,6 +125,7 @@ mod tests {
         assert_eq!(PollInterval::S5.radius_multiplier(), 1.0);
         assert_eq!(PollInterval::S30.radius_multiplier(), 1.5);
         assert_eq!(PollInterval::S60.radius_multiplier(), 2.0);
+        assert_eq!(PollInterval::S120.radius_multiplier(), 3.0);
     }
 
     #[test]
@@ -129,6 +135,7 @@ mod tests {
         assert_eq!(effective_radius(base, PollInterval::S5), 150);
         assert_eq!(effective_radius(base, PollInterval::S30), 225);
         assert_eq!(effective_radius(base, PollInterval::S60), 300);
+        assert_eq!(effective_radius(base, PollInterval::S120), 450);
     }
 
     #[test]

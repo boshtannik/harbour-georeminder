@@ -1,8 +1,18 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-Page {
+Dialog {
     id: page
+
+    // Свайп вправо сохраняет напоминание, влево — отменяет.
+    canAccept: textField.text.trim().length > 0 && app.points.length > 0
+
+    onAccepted: {
+        bridge.save_reminder(
+            String(editId), textField.text, pointId(),
+            String(selectedRadius), selectedTrigger, selectedRepeat)
+        app.refresh()
+    }
 
     property int editId: 0
     property string editText: ""
@@ -43,8 +53,10 @@ Page {
             width: parent.width
             spacing: Theme.paddingMedium
 
-            PageHeader {
+            DialogHeader {
                 title: editId !== 0 ? qsTr("Изменить напоминание") : qsTr("Новое напоминание")
+                acceptText: qsTr("Сохранить")
+                cancelText: qsTr("Отмена")
             }
 
             TextField {
@@ -98,7 +110,7 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: {
                     var secs = String(app.settings.poll_interval || "s5")
-                    var multiplier = secs === "s30" ? 1.5 : (secs === "s60" ? 2 : 1)
+                    var multiplier = secs === "s120" ? 3 : (secs === "s60" ? 2 : (secs === "s30" ? 1.5 : 1))
                     return selectedRadius + " м → " + Math.round(selectedRadius * multiplier)
                            + " м (" + qsTr("эффективный радиус") + ")"
                 }
@@ -139,18 +151,6 @@ Page {
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Сохранить")
-                onClicked: {
-                    var result = bridge.save_reminder(
-                        String(editId), textField.text, pointId(),
-                        String(selectedRadius), selectedTrigger, selectedRepeat)
-                    app.refresh()
-                    if (result === "ok") pageStack.pop()
-                }
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Проверить")
                 enabled: app.points.length > 0
                 onClicked: {
@@ -160,12 +160,6 @@ Page {
                         names[Math.min(selectedPointIndex, names.length - 1)] || "",
                         String(selectedRadius), selectedTrigger)
                 }
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Отмена")
-                onClicked: pageStack.pop()
             }
         }
     }

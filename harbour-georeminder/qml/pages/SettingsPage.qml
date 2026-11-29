@@ -4,7 +4,7 @@ import Sailfish.Silica 1.0
 Page {
     id: page
 
-    readonly property var pollValues: [1, 5, 30, 60]
+    readonly property var pollValues: [1, 5, 30, 60, 120]
 
     SilicaFlickable {
         anchors.fill: parent
@@ -26,6 +26,7 @@ Page {
                     MenuItem { text: "5 " + qsTr("с") }
                     MenuItem { text: "30 " + qsTr("с") }
                     MenuItem { text: "60 " + qsTr("с") }
+                    MenuItem { text: "120 " + qsTr("с") }
                 }
                 onCurrentIndexChanged: {
                     if (currentIndex < 0) return
@@ -42,12 +43,16 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: {
                     var secs = String(app.settings.poll_interval || "s5")
-                    var multiplier = secs === "s30" ? "×1,5" : (secs === "s60" ? "×2" : "×1")
-                    var hint = secs === "s60" ? qsTr("максимальная экономия, возможны пропуски")
-                             : secs === "s30" ? qsTr("экономно, вход заметим с задержкой")
-                             : secs === "s1" ? qsTr("точно, батарея расходуется быстро")
-                             : qsTr("почти так же точно, заметно экономнее")
-                    return secs.replace("s", "") + " с · радиус " + multiplier + " · " + hint
+                    var multipliers = { s1: "×1", s5: "×1", s30: "×1,5", s60: "×2", s120: "×3" }
+                    var hints = {
+                        s1: qsTr("точно, батарея расходуется быстро"),
+                        s5: qsTr("почти так же точно, заметно экономнее"),
+                        s30: qsTr("экономно, вход заметим с задержкой"),
+                        s60: qsTr("сильная экономия, возможны пропуски"),
+                        s120: qsTr("максимальная экономия, пропуски вероятны")
+                    }
+                    return secs.replace("s", "") + " с · радиус "
+                           + (multipliers[secs] || "×1") + " · " + (hints[secs] || hints.s5)
                 }
             }
 

@@ -1,7 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-Page {
+Dialog {
     id: page
 
     property int editId: 0
@@ -9,6 +9,17 @@ Page {
     property real initialLat: 0
     property real initialLon: 0
     property bool hasCoords: false
+
+    // Свайп вправо доступен, только когда есть имя и координаты.
+    canAccept: nameField.text.trim().length > 0
+               && latField.text.trim().length > 0
+               && lonField.text.trim().length > 0
+
+    onAccepted: {
+        bridge.save_point(
+            String(editId), nameField.text, latField.text, lonField.text)
+        app.refresh()
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -19,8 +30,10 @@ Page {
             width: parent.width
             spacing: Theme.paddingMedium
 
-            PageHeader {
+            DialogHeader {
                 title: editId !== 0 ? qsTr("Изменить точку") : qsTr("Новая точка")
+                acceptText: qsTr("Сохранить")
+                cancelText: qsTr("Отмена")
             }
 
             TextField {
@@ -81,7 +94,14 @@ Page {
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: qsTr("Выбрать на карте")
-                onClicked: Qt.openUrlExternally("geo:0,0")
+                onClicked: {
+                    // Открываем карту рядом с текущим местом, если оно уже известно.
+                    var position = JSON.parse(bridge.current_position())
+                    var url = position.ok
+                        ? "geo:" + position.lat.toFixed(6) + "," + position.lon.toFixed(6) + "?z=15"
+                        : "geo:0,0"
+                    Qt.openUrlExternally(url)
+                }
             }
 
             Label {
@@ -90,7 +110,7 @@ Page {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("Откроется карта вашего устройства. В ней: точка → «Поделиться» → «Точки». Мы заберём только координаты. Если карта не вернёт координаты — введите их вручную.")
+                text: qsTr("В карте: найдите место → долгое нажатие на точку → «Поделиться» → GeoRemind. Мы возьмём только координаты и заполним поля; останется свайп вправо. Если карта не вернёт координаты — введите их вручную.")
             }
 
             Label {
@@ -101,23 +121,6 @@ Page {
                 color: Theme.errorColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: app.errorText
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Сохранить")
-                onClicked: {
-                    var result = bridge.save_point(
-                        String(editId), nameField.text, latField.text, lonField.text)
-                    app.refresh()
-                    if (result === "ok") pageStack.pop()
-                }
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Отмена")
-                onClicked: pageStack.pop()
             }
         }
     }

@@ -145,6 +145,7 @@ fn parse_poll(text: &str) -> Option<PollInterval> {
         "5" => Some(PollInterval::S5),
         "30" => Some(PollInterval::S30),
         "60" => Some(PollInterval::S60),
+        "120" => Some(PollInterval::S120),
         _ => None,
     }
 }
