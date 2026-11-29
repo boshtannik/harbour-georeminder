@@ -1,7 +1,7 @@
 Name:       harbour-georeminder
 Summary:    Geo reminders for Sailfish OS
-Version:    0.1.0
-Release:    15
+Version:    1.0.0
+Release:    1
 Group:      Qt/Qt
 License:    MIT
 URL:        https://github.com/boshtannik/harbour-georeminder
