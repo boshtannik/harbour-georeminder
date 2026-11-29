@@ -324,7 +324,6 @@ ApplicationWindow {
         refresh()
         var args = Qt.application.arguments
         for (var i = 1; i < args.length; ++i) {
-            if (args[i].indexOf("geo:") !== 0) continue
             var parsed = JSON.parse(bridge.parse_location(args[i]))
             if (!parsed.ok) continue
             pageStack.push(app.pointPage, {

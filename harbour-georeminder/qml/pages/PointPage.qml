@@ -24,6 +24,28 @@ Dialog {
         return "geo:" + lat + "," + lon + "?z=15"
     }
 
+    // Одна скопированная строка -> оба поля. Вызывается при открытии новой
+    // точки и кнопкой, если буфер успели изменить.
+    function pasteCoordinates(automatic) {
+        if (typeof bridge === "undefined" || typeof Clipboard === "undefined") return false
+        var raw = String(Clipboard.text || "").trim()
+        if (raw === "") return false
+        var parsed = JSON.parse(bridge.parse_location(raw))
+        if (!parsed.ok) {
+            if (!automatic) app.errorText = qsTr("Не удалось разобрать координаты из буфера")
+            return false
+        }
+        latField.text = parsed.lat.toFixed(6)
+        lonField.text = parsed.lon.toFixed(6)
+        if (nameField.text.trim() === "" && parsed.label !== "") nameField.text = parsed.label
+        app.errorText = ""
+        return true
+    }
+
+    Component.onCompleted: {
+        if (editId === 0 && !hasCoords) pasteCoordinates(true)
+    }
+
     onAccepted: {
         bridge.save_point(
             editId !== 0 ? String(editId) : "",
@@ -81,6 +103,12 @@ Dialog {
                 text: qsTr("Включите GPS, чтобы взять текущее местоположение")
             }
 
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Вставить из буфера")
+                onClicked: page.pasteCoordinates(false)
+            }
+
             TextField {
                 id: latField
                 width: parent.width
@@ -133,7 +161,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("«Выбрать на карте»: найдите место → долгое нажатие на точку → «Поделиться» → GeoRemind, и поля заполнятся сами. «Проверить на карте» просто покажет введённые координаты на карте. Если карта не вернёт координаты — введите их вручную.")
+                text: qsTr("Скопированную строку координат GeoRemind распознаёт сам: geo:, ссылку карты, «широта, долгота», градусы/минуты/секунды, геохэш или UTM. «Вставить из буфера» повторяет вставку. «Проверить на карте» покажет введённые координаты. Если разобрать не удалось — введите их вручную.")
             }
 
             Label {
