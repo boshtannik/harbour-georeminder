@@ -21,18 +21,18 @@ Dialog {
     property int editPointId: 0
     property int editRadius: 150
     property string editTrigger: "arrival"
-    property string editRepeat: "every_time"
+    property string editRepeat: "once"
     property string editSound: "mi_la_la_la"
-    property string editAlertMode: "once"
-    property bool editVibrate: false
+    property string editAlertMode: "until_dismissed"
+    property bool editVibrate: true
 
     property int selectedPointIndex: 0
     property int selectedRadius: 150
     property string selectedTrigger: "arrival"
-    property string selectedRepeat: "every_time"
+    property string selectedRepeat: "once"
     property string selectedSound: "mi_la_la_la"
-    property string selectedAlertMode: "once"
-    property bool selectedVibrate: false
+    property string selectedAlertMode: "until_dismissed"
+    property bool selectedVibrate: true
 
     // Пока формы инициализируются, Silica меняет currentIndex сам; не даём
     // этим перезаписать значения, загруженные из сохранённого напоминания.
@@ -50,11 +50,12 @@ Dialog {
         bridge.clear_error()
         selectedRadius = editId !== 0 ? editRadius : 150
         selectedTrigger = editId !== 0 ? editTrigger : "arrival"
-        selectedRepeat = editId !== 0 ? editRepeat : "every_time"
+        selectedRepeat = editId !== 0 ? editRepeat : "once"
         selectedSound = soundValues.indexOf(editSound) >= 0 ? editSound : soundValues[0]
+        // Новые напоминания по умолчанию громкие: сигнал идёт до закрытия.
         selectedAlertMode = editId !== 0 && alertModeValues.indexOf(editAlertMode) >= 0
-                            ? editAlertMode : alertModeValues[0]
-        selectedVibrate = editId !== 0 && editVibrate
+                            ? editAlertMode : alertModeValues[1]
+        selectedVibrate = editId !== 0 ? editVibrate : true
         var ids = app.points.map(function(point) { return point.id })
         selectedPointIndex = editId !== 0 ? Math.max(0, ids.indexOf(editPointId)) : 0
 
@@ -101,7 +102,7 @@ Dialog {
             ComboBox {
                 id: pointCombo
                 width: parent.width
-                label: qsTr("Точка")
+                label: qsTr("Локация")
                 enabled: app.points.length > 0
                 menu: ContextMenu {
                     Repeater {
@@ -116,7 +117,7 @@ Dialog {
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Новая точка")
+                text: qsTr("Новая локация")
                 onClicked: pageStack.push(app.pointPage)
             }
 
@@ -143,7 +144,7 @@ Dialog {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: {
-                    var secs = String(app.settings.poll_interval || "s5")
+                    var secs = String(app.settings.poll_interval || "s30")
                     var multiplier = secs === "s120" ? 3 : (secs === "s60" ? 2 : (secs === "s30" ? 1.5 : 1))
                     return selectedRadius + " м → " + Math.round(selectedRadius * multiplier)
                            + " м (" + qsTr("эффективный радиус") + ")"
@@ -200,7 +201,7 @@ Dialog {
                 label: qsTr("Сигнал")
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Один раз") }
-                    MenuItem { text: qsTr("Пока не отключу") }
+                    MenuItem { text: qsTr("Пока не выключу") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0)

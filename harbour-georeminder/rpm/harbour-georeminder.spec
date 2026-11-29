@@ -1,6 +1,6 @@
 Name:       harbour-georeminder
 Summary:    Geo reminders for Sailfish OS
-Version:    1.1.0
+Version:    1.1.1
 Release:    1
 Group:      Qt/Qt
 License:    MIT
@@ -24,9 +24,9 @@ BuildRequires:  pkgconfig(sailfishapp)
 %global __strip /bin/true
 
 %description
-Small offline geo-reminder application for Sailfish OS. Take a point from GPS,
-paste a geo: link or type coordinates; attach reminders with a radius and an
-arrival/departure trigger. No network, no built-in map, no voice.
+Small offline geo-reminder application for Sailfish OS. Take a location from
+GPS, paste a geo: link or type coordinates; attach reminders with a radius
+and an arrival/departure trigger. No network, no map, no voice.
 
 # - PREP -----------------------------------------------------------------------
 %prep

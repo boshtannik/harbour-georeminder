@@ -260,20 +260,42 @@ impl Engine {
                 return Vec::new();
             }
         };
+        let now = self.now();
 
         match self.reminders[index].repeat {
             Repeat::Once => {
                 self.reminders[index].state = ReminderState::Done;
+                self.reminders[index].done_at_unix_secs = Some(now);
                 self.inside.remove(&id);
                 self.armed.remove(&id);
             }
             Repeat::EveryTime => {
                 self.reminders[index].state = ReminderState::Active;
+                self.reminders[index].done_at_unix_secs = None;
                 self.armed.insert(id, true);
             }
         }
 
         vec![Event::ReminderDone { reminder_id: id }, Event::DataChanged]
+    }
+
+    /// «Вернуть в работу»: разовое напоминание снова активно и ждёт нового
+    /// пересечения. Сбрасываем позицию, чтобы текущее нахождение в зоне не
+    /// считалось старым пересечением.
+    fn reactivate(&mut self, id: ReminderId) -> Vec<Event> {
+        let index = match self.reminders.iter().position(|r| r.id == id) {
+            Some(index) => index,
+            None => {
+                warn!("reactivate: reminder {} not found", id);
+                return Vec::new();
+            }
+        };
+        self.reminders[index].state = ReminderState::Active;
+        self.reminders[index].done_at_unix_secs = None;
+        self.inside.remove(&id);
+        self.armed.insert(id, true);
+        self.last_fired.remove(&id);
+        vec![Event::DataChanged]
     }
 
     fn snooze(&mut self, id: ReminderId, minutes: SnoozeMinutes) -> Vec<Event> {
@@ -482,6 +504,7 @@ impl Engine {
             },
             Cmd::TestFire { id } => self.test_fire(id),
             Cmd::Done { id } => self.done(id),
+            Cmd::Reactivate { id } => self.reactivate(id),
             Cmd::Snooze { id, minutes } => self.snooze(id, minutes),
             Cmd::Tick => self.tick(),
         }
@@ -616,6 +639,26 @@ mod tests {
         assert!(h.engine.observe(outside()).is_empty());
         h.advance(10);
         assert!(h.engine.observe(inside()).is_empty());
+    }
+
+    #[test]
+    fn done_stores_time_and_reactivate_restores_active() {
+        let mut h = Harness::new();
+        let id = h.add_point_and_reminder(Trigger::Arrival, Repeat::Once);
+
+        assert_eq!(firing_ids(&h.engine.observe(inside())), vec![id]);
+        h.advance(7);
+        h.engine.handle(Cmd::Done { id });
+        assert_eq!(h.engine.reminders()[0].state, ReminderState::Done);
+        assert_eq!(h.engine.reminders()[0].done_at_unix_secs, Some(START + 7));
+
+        h.engine.handle(Cmd::Reactivate { id });
+        assert_eq!(h.engine.reminders()[0].state, ReminderState::Active);
+        assert_eq!(h.engine.reminders()[0].done_at_unix_secs, None);
+
+        // После «Вернуть в работу» следующее пересечение снова даёт карточку.
+        assert!(h.engine.observe(outside()).is_empty());
+        assert_eq!(firing_ids(&h.engine.observe(inside())), vec![id]);
     }
 
     #[test]

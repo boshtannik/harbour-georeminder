@@ -39,6 +39,7 @@ struct ReminderView {
     vibrate: bool,
     state: String,
     until_unix_secs: Option<i64>,
+    done_at_unix_secs: Option<i64>,
 }
 
 #[derive(Serialize)]
@@ -208,14 +209,14 @@ pub struct AppBridge {
     service: Option<Service<SystemClock, QmlLocationSource>>,
     location: QmlLocationSource,
     sample: Option<LocationSample>,
-    poll_ticks: u64,
     card_seq: u64,
 
     ping: qt_method!(fn ping(&self) -> QString {
         QString::from("pong")
     }),
 
-    /// Первый запуск: загрузить JSON, спросить connman про GPS, один шаг сторожа.
+    /// Первый запуск: загрузить JSON и сделать один шаг сторожа. Состояние
+    /// геолокации задаёт QML через `set_gps_on()` из живого `LocationConfiguration`.
     init: qt_method!(pub fn init(&mut self) {
         if self.service.is_some() {
             return;
@@ -230,20 +231,14 @@ pub struct AppBridge {
             log::warn!("bridge: load failed: {}", error.message());
             self.set_error(&error.message());
         }
-        let state = ConnmanGps.state();
-        self.location.set_gps_state(state);
         let _ = service.step();
         self.service = Some(service);
         self.publish_all();
     }),
 
-    /// QML дёргает раз в секунду; раз в 5 тиков переспрашиваем connman.
+    /// QML дёргает раз в секунду. Состояние геолокации приходит из QML
+    /// (`LocationConfiguration`), Rust его не переопределяет.
     poll: qt_method!(fn poll(&mut self) {
-        self.poll_ticks += 1;
-        if self.poll_ticks % 5 == 1 {
-            let state = ConnmanGps.state();
-            self.location.set_gps_state(state);
-        }
         let events = match self.service.as_mut() {
             Some(service) => service.step(),
             None => Vec::new(),
@@ -266,7 +261,9 @@ pub struct AppBridge {
         };
         let accuracy = value["accuracy"].as_f64().map(|value| value as f32);
         self.sample = Some(LocationSample::new(lat, lon, accuracy));
-        self.location.set_gps_state(GpsState::On);
+        // Состояние GPS определяется только Connman и QML-разрешением. Старый
+        // сэмпл PositionSource не должен выставлять «включён» сам по себе —
+        // из-за этого главный экран лгал и предупреждение не приходило.
         self.location.push_sample(lat, lon, accuracy);
         self.publish_all();
     }),
@@ -278,7 +275,8 @@ pub struct AppBridge {
         self.publish_all();
     }),
 
-    /// Вернуть `"ok"` или `"error"`; при error QML открывает settings://.
+    /// Оставлено для совместимости; QML больше его не вызывает — статус
+    /// приходит из системного переключателя через `set_gps_on`.
     enable_gps: qt_method!(fn enable_gps(&mut self) -> QString {
         match ConnmanGps.set_powered(true) {
             Ok(()) => {
@@ -318,7 +316,7 @@ pub struct AppBridge {
         }
     }),
 
-    /// Для кнопки «Моё местоположение» в редакторе точки.
+    /// Для кнопки «Моё местоположение» в редакторе локации.
     current_position: qt_method!(fn current_position(&self) -> QString {
         match self.sample {
             Some(sample) => to_json(&PositionView {
@@ -334,7 +332,7 @@ pub struct AppBridge {
         }
     }),
 
-    /// Пустая строка `id` = новая точка.
+    /// Пустая строка `id` = новая локация.
     save_point: qt_method!(fn save_point(&mut self, id: QString, name: QString, lat: QString, lon: QString) -> QString {
         let name = name.to_string();
         let lat_value = match lat.to_string().trim().parse::<f64>() {
@@ -366,7 +364,7 @@ pub struct AppBridge {
             None => Vec::new(),
         };
         if events.is_empty() {
-            return self.fail("Не удалось сохранить точку");
+            return self.fail("Не удалось сохранить локацию");
         }
         self.publish_all();
         QString::from("ok")
@@ -374,7 +372,7 @@ pub struct AppBridge {
 
     delete_point: qt_method!(fn delete_point(&mut self, id: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер точки");
+            return self.fail("Неверный номер локации");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::DeletePoint {
@@ -400,7 +398,7 @@ pub struct AppBridge {
     ) -> QString {
         let text = text.to_string();
         let Some(raw_point_id) = parse_positive_id(&point_id.to_string()) else {
-            return self.fail("Выберите точку");
+            return self.fail("Выберите локацию");
         };
         let radius_value = match radius.to_string().trim().parse::<u32>() {
             Ok(value) => match RadiusMeters::new(value) {
@@ -525,6 +523,20 @@ pub struct AppBridge {
             });
         }
         self.dismiss_card();
+        self.publish_all();
+        QString::from("ok")
+    }),
+
+    /// «Вернуть в работу»: выполненное разовое напоминание снова активно.
+    reactivate_reminder: qt_method!(fn reactivate_reminder(&mut self, id: QString) -> QString {
+        let Some(raw_id) = parse_positive_id(&id.to_string()) else {
+            return self.fail("Неверный номер напоминания");
+        };
+        if let Some(service) = self.service.as_mut() {
+            service.dispatch(georeminder_core::commands::Cmd::Reactivate {
+                id: ReminderId::new(raw_id),
+            });
+        }
         self.publish_all();
         QString::from("ok")
     }),
@@ -691,6 +703,7 @@ impl AppBridge {
                     vibrate: reminder.vibrate,
                     state: state.to_string(),
                     until_unix_secs: until,
+                    done_at_unix_secs: reminder.done_at_unix_secs,
                 }
             })
             .collect();

@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import com.jolla.settings.system 1.0
 import QtPositioning 5.2
 import QtMultimedia 5.0
 import QtFeedback 5.0
@@ -21,6 +22,31 @@ ApplicationWindow {
     property bool gpsOn: false
     property string errorText: ""
     property int lastCardSeq: 0
+    // Предупреждаем один раз за период с выключенным GPS. Флаг сбрасывается,
+    // когда геолокация снова включается; это покрывает и случай, когда активное
+    // напоминание появилось уже после выключения GPS.
+    property bool gpsWarnShown: false
+
+    // Живое состояние системы. В SFOS есть ДВА флага: locationEnabled — тот,
+    // что переключается в шторке, и gpsEnabled — внутренний «GPS-позиционирование».
+    // Когда Jack выключает GPS в шторке, выключается именно locationEnabled.
+    LocationConfiguration {
+        id: systemLocation
+    }
+    property bool lastSystemGps: false
+    property bool gpsSynced: false
+
+    function syncSystemGps() {
+        if (typeof bridge === "undefined") return
+        var on = systemLocation.locationEnabled
+        if (gpsSynced && on === lastSystemGps) return
+        console.log("GEO system: locationEnabled=" + systemLocation.locationEnabled
+            + " gpsEnabled=" + systemLocation.gpsEnabled
+            + " -> app " + (on ? "on" : "off"))
+        gpsSynced = true
+        lastSystemGps = on
+        bridge.set_gps_on(on)
+    }
 
     property Component mainPage: Component { MainPage { } }
     property Component pointsPage: Component { PointsPage { } }
@@ -36,9 +62,11 @@ ApplicationWindow {
     }
 
     function statusLabel() {
-        if (statusText === "watching") return qsTr("Сторожит · GPS включён")
-        if (statusText === "gps_off") return qsTr("Не сторожит · GPS выключен")
-        if (statusText === "no_permission") return qsTr("Не сторожит · нет разрешения")
+        if (statusText === "watching") return qsTr("Сторожит · геолокация включена")
+        // Оба выключенных состояния означают одно: переключатель в шторке
+        // выключен. Чип GPS может при этом оставаться запита́нным.
+        if (statusText === "gps_off" || statusText === "no_permission")
+            return qsTr("Не сторожит · геолокация выключена")
         return qsTr("Не сторожит")
     }
 
@@ -57,6 +85,16 @@ ApplicationWindow {
     function formatTime(unixSecs) {
         var date = new Date(unixSecs * 1000)
         return ("0" + date.getHours()).slice(-2) + ":" + ("0" + date.getMinutes()).slice(-2)
+    }
+
+    function reminderStateText(reminder) {
+        if (reminder.state === "done") {
+            var at = reminder.done_at_unix_secs ? " · " + formatTime(reminder.done_at_unix_secs) : ""
+            return qsTr("выполнено") + at
+        }
+        if (reminder.state === "snoozed" && reminder.until_unix_secs)
+            return qsTr("отложено до") + " " + formatTime(reminder.until_unix_secs)
+        return qsTr("активно")
     }
 
     function soundFile(sound) {
@@ -113,6 +151,26 @@ ApplicationWindow {
         soundBell.stop()
     }
 
+    function activeReminderCount() {
+        var count = 0
+        for (var i = 0; i < reminders.length; ++i) {
+            if (reminders[i].state !== "done") ++count
+        }
+        return count
+    }
+
+    function warnGpsOff() {
+        if (gpsOn || settings.warn_gps_off === false || activeReminderCount() === 0 || gpsWarnShown) return
+        gpsWarnShown = true
+        var title = qsTr("GPS выключен")
+        var body = qsTr("Активные напоминания не сработают, пока не включите геолокацию")
+        gpsWarn.summary = title
+        gpsWarn.body = body
+        gpsWarn.previewSummary = title
+        gpsWarn.previewBody = body
+        gpsWarn.publish()
+    }
+
     function refresh() {
         if (typeof bridge === "undefined") return
         try { points = JSON.parse(bridge.points) } catch (e) { points = [] }
@@ -123,6 +181,9 @@ ApplicationWindow {
         statusText = bridge.status
         gpsOn = bridge.gps_on
         errorText = bridge.error
+
+        if (gpsOn) gpsWarnShown = false
+        else warnGpsOff()
 
         var card = null
         try { card = JSON.parse(bridge.card) } catch (e) { card = null }
@@ -179,7 +240,7 @@ ApplicationWindow {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: app.nearby ? app.nearby.name + " · " + app.nearby.distance_m + " м"
-                                     : qsTr("Точек рядом нет")
+                                     : qsTr("Локаций рядом нет")
                     font.pixelSize: Theme.fontSizeExtraSmall
                 }
             }
@@ -261,12 +322,21 @@ ApplicationWindow {
         onClicked: app.activate()
     }
 
+    Notification {
+        id: gpsWarn
+        appName: "harbour-georeminder"
+        urgency: Notification.Critical
+        expireTimeout: 12000
+        onClicked: app.activate()
+    }
+
     Timer {
         interval: 1000
         repeat: true
         running: true
         onTriggered: {
             if (typeof bridge === "undefined") return
+            syncSystemGps()
             bridge.poll()
             app.refresh()
         }
@@ -284,7 +354,7 @@ ApplicationWindow {
 
                 DialogHeader {
                     title: qsTr("GeoRemind")
-                    acceptText: qsTr("Добавить точку")
+                    acceptText: qsTr("Добавить локацию")
                     cancelText: qsTr("Позже")
                 }
 
@@ -292,7 +362,7 @@ ApplicationWindow {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     wrapMode: Text.Wrap
-                    text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую точку.")
+                    text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую локацию.")
                 }
             }
         }
@@ -381,7 +451,11 @@ ApplicationWindow {
 
     Component.onCompleted: {
         if (typeof bridge === "undefined") return
+        // Единственный источник истины — живой переключатель шторки.
+        syncSystemGps()
         refresh()
+        // Приложение могло запуститься уже с выключенной геолокацией — предупреждаем сразу.
+        warnGpsOff()
         var args = Qt.application.arguments
         for (var i = 1; i < args.length; ++i) {
             var parsed = JSON.parse(bridge.parse_location(args[i]))

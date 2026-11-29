@@ -53,7 +53,7 @@ dependencies = [
 
 [[package]]
 name = "georeminder-core"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "geoconvert",
  "geohash",
@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "harbour-georeminder-service"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "georeminder-core",
  "log",

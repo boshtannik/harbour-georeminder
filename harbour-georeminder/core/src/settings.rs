@@ -11,8 +11,8 @@ pub const KEY_WARN_GPS_OFF: &str = "warn_gps_off";
 #[serde(rename_all = "snake_case")]
 pub enum PollInterval {
     S1,
-    #[default]
     S5,
+    #[default]
     S30,
     S60,
     S120,
@@ -105,9 +105,9 @@ mod tests {
     }
 
     #[test]
-    fn default_poll_interval_is_five_secs() {
-        assert_eq!(PollInterval::default(), PollInterval::S5);
-        assert_eq!(PollInterval::default().secs(), 5);
+    fn default_poll_interval_is_thirty_secs() {
+        assert_eq!(PollInterval::default(), PollInterval::S30);
+        assert_eq!(PollInterval::default().secs(), 30);
     }
 
     #[test]
@@ -145,11 +145,11 @@ mod tests {
     }
 
     #[test]
-    fn defaults_are_five_secs_and_warn_gps_on() {
+    fn defaults_are_thirty_secs_and_warn_gps_on() {
         assert_eq!(
             Settings::default(),
             Settings {
-                poll_interval: PollInterval::S5,
+                poll_interval: PollInterval::S30,
                 warn_gps_off: true,
             }
         );

@@ -22,18 +22,15 @@ Page {
                 text: app.statusLabel()
             }
 
-            Button {
+            // Кнопка включения убрана по просьбе Jack: системный URL даёт
+            // «неподдерживаемый URL». Оставляем только подсказку.
+            Label {
                 visible: app.statusText !== "watching"
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: app.statusText === "no_permission" ? qsTr("Разрешить") : qsTr("Включить GPS")
-                onClicked: {
-                    if (app.statusText === "no_permission") {
-                        app.activate()
-                        return
-                    }
-                    var result = bridge.enable_gps()
-                    if (result !== "ok") Qt.openUrlExternally(bridge.gps_settings_url())
-                }
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                color: Theme.highlightColor
+                text: qsTr("Включите геолокацию в настройках устройства")
             }
 
             Label {
@@ -43,7 +40,7 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: app.nearby ? app.nearby.name + " · " + app.nearby.distance_m + " м"
-                                 : qsTr("Рядом нет точек")
+                                 : qsTr("Рядом нет локаций")
             }
 
             SectionHeader { text: qsTr("Напоминания") }
@@ -53,6 +50,8 @@ Page {
             id: item
             width: list.width
             contentHeight: column.height + 2 * Theme.paddingMedium
+
+            RemorseItem { id: remorse }
 
             Column {
                 id: column
@@ -64,15 +63,16 @@ Page {
                 Label {
                     width: parent.width
                     wrapMode: Text.Wrap
+                    color: modelData.state === "done" ? Theme.secondaryColor : Theme.primaryColor
                     text: modelData.point_name + " → " + modelData.text
                 }
                 Label {
                     width: parent.width
                     wrapMode: Text.Wrap
-                    color: Theme.secondaryColor
+                    color: modelData.state === "done" ? Theme.secondaryHighlightColor : Theme.secondaryColor
                     font.pixelSize: Theme.fontSizeExtraSmall
                     text: app.triggerLabel(modelData.trigger) + " · " + modelData.radius_m + " м"
-                          + (modelData.state === "snoozed" ? " · " + qsTr("отложено") : "")
+                          + " · " + app.reminderStateText(modelData)
                 }
             }
 
@@ -90,6 +90,14 @@ Page {
 
             menu: ContextMenu {
                 MenuItem {
+                    visible: modelData.state === "done"
+                    text: qsTr("Вернуть в работу")
+                    onClicked: {
+                        bridge.reactivate_reminder(String(modelData.id))
+                        app.refresh()
+                    }
+                }
+                MenuItem {
                     text: qsTr("Проверить")
                     onClicked: bridge.preview_card(
                         modelData.text, modelData.point_name,
@@ -99,10 +107,10 @@ Page {
                 }
                 MenuItem {
                     text: qsTr("Удалить")
-                    onClicked: {
+                    onClicked: remorse.execute(item, qsTr("Удаление напоминания"), function() {
                         bridge.delete_reminder(String(modelData.id))
                         app.refresh()
-                    }
+                    })
                 }
             }
         }
@@ -110,24 +118,15 @@ Page {
         ViewPlaceholder {
             enabled: app.reminders.length === 0
             text: qsTr("Напоминаний нет")
-            hintText: qsTr("Нажмите ＋ внизу экрана")
+            hintText: qsTr("Потяните вниз, чтобы добавить напоминание")
         }
 
-        // Стандартное меню SFOS: потянуть вниз. Отдельной кнопки-меню нет.
+        // Jack: «Добавить напоминание» — самый последний пункт верхнего меню.
         PullDownMenu {
             MenuItem { text: qsTr("История"); onClicked: pageStack.push(app.historyPage) }
             MenuItem { text: qsTr("Настройки"); onClicked: pageStack.push(app.settingsPage) }
-            MenuItem { text: qsTr("Точки"); onClicked: pageStack.push(app.pointsPage) }
+            MenuItem { text: qsTr("Локации"); onClicked: pageStack.push(app.pointsPage) }
+            MenuItem { text: qsTr("Добавить напоминание"); onClicked: pageStack.push(app.reminderPage) }
         }
-    }
-
-    IconButton {
-        id: addButton
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.paddingLarge
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.paddingLarge
-        icon.source: "image://theme/icon-m-add"
-        onClicked: pageStack.push(app.reminderPage)
     }
 }

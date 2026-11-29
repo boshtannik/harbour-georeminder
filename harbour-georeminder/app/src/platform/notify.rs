@@ -30,7 +30,7 @@ pub fn request_for_firing(event: &Event, point_name: &str, text: &str) -> Option
             let (when, hint) = match trigger {
                 georeminder_core::model::Trigger::Arrival => ("Прибытие", "arrival"),
                 georeminder_core::model::Trigger::Departure => ("Уход", "departure"),
-                georeminder_core::model::Trigger::Both => ("Точка", "crossing"),
+                georeminder_core::model::Trigger::Both => ("Локация", "crossing"),
             };
             Some(NotificationRequest::new(
                 format!("{point_name} · {when}"),

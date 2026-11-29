@@ -82,8 +82,8 @@ pub enum Trigger {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Repeat {
-    #[default]
     EveryTime,
+    #[default]
     Once,
 }
 
@@ -117,6 +117,11 @@ impl SnoozeMinutes {
     pub fn seconds(self) -> i64 {
         i64::from(self.minutes()) * 60
     }
+}
+
+/// Старые JSON без `vibrate` получают новый дефолт формы — вибрация включена.
+fn default_vibrate() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -200,9 +205,9 @@ impl ReminderSound {
 #[serde(rename_all = "snake_case")]
 pub enum AlertMode {
     /// Звук (и вибрация) проигрываются один раз.
-    #[default]
     Once,
     /// Звук повторяется, пока пользователь не закроет карточку.
+    #[default]
     UntilDismissed,
 }
 
@@ -235,9 +240,13 @@ pub struct Reminder {
     pub sound: ReminderSound,
     #[serde(default)]
     pub alert_mode: AlertMode,
-    #[serde(default)]
+    #[serde(default = "default_vibrate")]
     pub vibrate: bool,
     pub state: ReminderState,
+    /// Когда разовое напоминание было отмечено выполненным. Старые JSON без
+    /// поля читаются как `None`: у них просто нет известного времени.
+    #[serde(default)]
+    pub done_at_unix_secs: Option<i64>,
 }
 
 impl Reminder {
@@ -257,8 +266,9 @@ impl Reminder {
             repeat: Repeat::default(),
             sound: ReminderSound::default(),
             alert_mode: AlertMode::default(),
-            vibrate: false,
+            vibrate: true,
             state: ReminderState::Active,
+            done_at_unix_secs: None,
         }
     }
 }
@@ -268,7 +278,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn default_repeat_is_every_time() {
+    fn default_repeat_is_once() {
         let reminder = Reminder::new(
             ReminderId::new(1),
             "Покормить собаку",
@@ -276,7 +286,7 @@ mod tests {
             RadiusMeters::DEFAULT,
             Trigger::Arrival,
         );
-        assert_eq!(reminder.repeat, Repeat::EveryTime);
+        assert_eq!(reminder.repeat, Repeat::Once);
         assert_eq!(reminder.state, ReminderState::Active);
     }
 
@@ -327,7 +337,7 @@ mod tests {
     }
 
     #[test]
-    fn defaults_are_safe_for_old_reminders() {
+    fn new_form_defaults_are_loud_and_one_shot() {
         let reminder = Reminder::new(
             ReminderId::new(1),
             "Покормить собаку",
@@ -335,8 +345,10 @@ mod tests {
             RadiusMeters::DEFAULT,
             Trigger::Arrival,
         );
-        assert_eq!(reminder.alert_mode, AlertMode::Once);
-        assert!(!reminder.vibrate);
+        assert_eq!(reminder.repeat, Repeat::Once);
+        assert_eq!(reminder.alert_mode, AlertMode::UntilDismissed);
+        assert!(reminder.vibrate);
+        assert_eq!(reminder.done_at_unix_secs, None);
     }
 
     #[test]
@@ -353,10 +365,12 @@ mod tests {
         object.remove("sound");
         object.remove("alert_mode");
         object.remove("vibrate");
+        object.remove("done_at_unix_secs");
         let back: Reminder = serde_json::from_value(value).unwrap();
         assert_eq!(back.sound, ReminderSound::MiLaLaLa);
-        assert_eq!(back.alert_mode, AlertMode::Once);
-        assert!(!back.vibrate);
+        assert_eq!(back.alert_mode, AlertMode::UntilDismissed);
+        assert!(back.vibrate);
+        assert_eq!(back.done_at_unix_secs, None);
     }
 
     #[test]
@@ -398,9 +412,9 @@ mod tests {
             Trigger::Departure,
         );
         let value = serde_json::to_value(&reminder).unwrap();
-        assert_eq!(value["repeat"].as_str(), Some("every_time"));
-        assert_eq!(value["alert_mode"].as_str(), Some("once"));
-        assert_eq!(value["vibrate"], serde_json::json!(false));
+        assert_eq!(value["repeat"].as_str(), Some("once"));
+        assert_eq!(value["alert_mode"].as_str(), Some("until_dismissed"));
+        assert_eq!(value["vibrate"], serde_json::json!(true));
         assert_eq!(value["trigger"].as_str(), Some("departure"));
         assert_eq!(value["state"].as_str(), Some("active"));
 

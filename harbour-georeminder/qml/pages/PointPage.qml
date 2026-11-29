@@ -25,7 +25,7 @@ Dialog {
     }
 
     // Одна скопированная строка -> оба поля. Вызывается при открытии новой
-    // точки и кнопкой, если буфер успели изменить.
+    // локации и кнопкой, если буфер успели изменить.
     function pasteCoordinates(automatic) {
         if (typeof bridge === "undefined" || typeof Clipboard === "undefined") return false
         var raw = String(Clipboard.text || "").trim()
@@ -63,7 +63,7 @@ Dialog {
             spacing: Theme.paddingMedium
 
             DialogHeader {
-                title: editId !== 0 ? qsTr("Изменить точку") : qsTr("Новая точка")
+                title: editId !== 0 ? qsTr("Изменить локацию") : qsTr("Новая локация")
                 acceptText: qsTr("Сохранить")
                 cancelText: qsTr("Отмена")
             }

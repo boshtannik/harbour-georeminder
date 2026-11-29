@@ -79,6 +79,15 @@ impl History {
         self.entries.push(entry);
     }
 
+    /// Восстановить ленту из `history.json`. Переданные записи уже укладываются
+    /// в лимит на месте сохранения, поэтому повторно их не обрезаем.
+    pub fn from_entries(entries: Vec<HistoryEntry>) -> Self {
+        Self {
+            entries,
+            limit: Self::DEFAULT_LIMIT,
+        }
+    }
+
     pub fn entries(&self) -> &[HistoryEntry] {
         &self.entries
     }

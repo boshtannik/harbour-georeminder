@@ -9,12 +9,14 @@ Page {
         anchors.fill: parent
         model: app.points
 
-        header: PageHeader { title: qsTr("Точки") }
+        header: PageHeader { title: qsTr("Локации") }
 
         delegate: ListItem {
             id: item
             width: list.width
             contentHeight: column.height + 2 * Theme.paddingMedium
+
+            RemorseItem { id: remorse }
 
             Column {
                 id: column
@@ -47,27 +49,23 @@ Page {
             menu: ContextMenu {
                 MenuItem {
                     text: qsTr("Удалить")
-                    onClicked: {
+                    onClicked: remorse.execute(item, qsTr("Удаление локации"), function() {
                         bridge.delete_point(String(modelData.id))
                         app.refresh()
-                    }
+                    })
                 }
             }
         }
 
         ViewPlaceholder {
             enabled: app.points.length === 0
-            text: qsTr("Точек нет")
-            hintText: qsTr("Нажмите ＋, чтобы добавить точку")
+            text: qsTr("Локаций нет")
+            hintText: qsTr("Потяните вниз, чтобы добавить локацию")
         }
-    }
 
-    IconButton {
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.paddingLarge
-        anchors.right: parent.right
-        anchors.rightMargin: Theme.paddingLarge
-        icon.source: "image://theme/icon-m-add"
-        onClicked: pageStack.push(app.pointPage)
+        // Плюсика больше нет — добавление локации в вытягивающемся меню.
+        PullDownMenu {
+            MenuItem { text: qsTr("Добавить локацию"); onClicked: pageStack.push(app.pointPage) }
+        }
     }
 }

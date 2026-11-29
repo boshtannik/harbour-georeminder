@@ -12,12 +12,12 @@ The application sources are in [`harbour-georeminder/`](harbour-georeminder/).
 
 ## What it is for
 
-Save a point (your home, a shop, a gas station), attach a reminder with a radius, and choose when it should fire: on arrival, on departure, or both. GeoRemind watches your location in the background and notifies you at the right moment, with a choice of sounds. It works without a network connection and has no built-in map.
+Save a location (your home, a shop, a gas station), attach a reminder with a radius, and choose when it should fire: on arrival, on departure, or both. GeoRemind watches your location in the background and notifies you at the right moment, with a choice of sounds. It works without a network connection and has no built-in map.
 
 ## Easy to use
 
-- Add a point from GPS, from a copied `geo:` link, or by pasting coordinates — one line is enough.
-- Create a reminder in a couple of taps: pick a point, set the radius and the trigger.
+- Add a location from GPS, from a copied `geo:` link, or by pasting coordinates — one line is enough.
+- Create a reminder in a couple of taps: pick a location, set the radius and the trigger.
 - Choose one of six alert sounds, including louder and more insistent options.
 - Let the alert play once, or repeat every 3 seconds until you dismiss the card.
 - Turn on vibration so a reminder in your pocket is easier to notice.
@@ -29,7 +29,7 @@ Coordinates can be entered as `lat, lon`, `geo:` links, Google Maps / OSM links,
 ## Install
 
 ```sh
-devel-su rpm -Uvh harbour-georeminder-1.1.0-1.aarch64.rpm
+devel-su rpm -Uvh harbour-georeminder-1.1.1-1.aarch64.rpm
 ```
 
 The ready-made RPM for Sailfish OS 5.1 (aarch64) is attached to the

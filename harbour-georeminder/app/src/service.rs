@@ -15,7 +15,7 @@ use georeminder_core::{
 
 /// Идентификатор из формы: пустое поле и `0` означают новую запись.
 /// Движок выдаёт id начиная с единицы, поэтому `0` не может быть существующей
-/// записью — раньше это превращало создание точки в редактирование id 0.
+/// записью — раньше это превращало создание локации в редактирование id 0.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditTarget {
     New,
@@ -72,6 +72,7 @@ where
         let points = self.store.load_points()?;
         let reminders = self.store.load_reminders()?;
         self.watcher.engine_mut().replace_data(points, reminders);
+        self.history = History::from_entries(self.store.load_history()?);
         self.settings = self.store.load_settings()?;
         self.watcher.set_poll_interval(self.settings.poll_interval);
         Ok(())
@@ -80,6 +81,7 @@ where
     pub fn save(&self) -> Result<()> {
         self.store.save_points(self.watcher.engine().points())?;
         self.store.save_reminders(self.watcher.engine().reminders())?;
+        self.store.save_history(self.history.entries())?;
         self.store.save_settings(&self.settings)
     }
 
@@ -205,6 +207,7 @@ where
 
     pub fn clear_history(&mut self) {
         self.history.clear();
+        self.persist();
     }
 }
 
@@ -384,7 +387,7 @@ mod tests {
                 lon: 7.9916,
             }),
         };
-        assert!(!events.is_empty(), "создание точки должно менять данные");
+        assert!(!events.is_empty(), "создание локации должно менять данные");
         assert_eq!(service.points().len(), 1);
         assert_eq!(service.points()[0].id, PointId::new(1));
         assert_eq!(service.points()[0].name, "Дом");
@@ -530,6 +533,29 @@ mod tests {
     }
 
     #[test]
+    fn history_survives_reload_and_clear_is_persisted() {
+        let root = temp_root();
+        let clock = SharedClock::at(1_000);
+        let source = MutableSource::new(GpsState::On);
+        let mut service = make_service(&root, &clock, &source);
+        let id = add_reminder(&mut service);
+        service.step();
+        service.dispatch(Cmd::Done { id });
+        assert_eq!(service.history().len(), 2);
+
+        let mut reloaded = make_service(&root, &clock, &source);
+        reloaded.load().unwrap();
+        assert_eq!(reloaded.history().len(), 2);
+        assert_eq!(reloaded.history().entries()[0].action, HistoryAction::Fired);
+
+        reloaded.clear_history();
+        let mut after_clear = make_service(&root, &clock, &source);
+        after_clear.load().unwrap();
+        assert!(after_clear.history().is_empty());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn gps_off_reports_status_without_history() {
         let root = temp_root();
         let clock = SharedClock::at(1_000);
@@ -576,6 +602,8 @@ mod tests {
         let source = MutableSource::new(GpsState::On);
         let mut service = make_service(&root, &clock, &source);
         add_reminder(&mut service);
+        // Тест проверяет пересечение, а не новый дефолт частоты (30 с).
+        service.set_poll_interval(PollInterval::S5);
 
         service.step();
         clock.set(1_005);

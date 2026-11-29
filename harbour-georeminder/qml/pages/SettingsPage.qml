@@ -20,7 +20,7 @@ Page {
             ComboBox {
                 width: parent.width
                 label: qsTr("Частота слежения")
-                currentIndex: pollValues.indexOf(Number(String(app.settings.poll_interval || "s5").replace("s", "")))
+                currentIndex: pollValues.indexOf(Number(String(app.settings.poll_interval || "s30").replace("s", "")))
                 menu: ContextMenu {
                     MenuItem { text: "1 " + qsTr("с") }
                     MenuItem { text: "5 " + qsTr("с") }
@@ -42,7 +42,7 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: {
-                    var secs = String(app.settings.poll_interval || "s5")
+                    var secs = String(app.settings.poll_interval || "s30")
                     var multipliers = { s1: "×1", s5: "×1", s30: "×1,5", s60: "×2", s120: "×3" }
                     var hints = {
                         s1: qsTr("точно, батарея расходуется быстро"),

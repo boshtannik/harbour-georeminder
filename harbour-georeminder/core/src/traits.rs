@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 pub use crate::clock::{Clock, FakeClock, SystemClock};
 use crate::{
     events::Event,
+    history::HistoryEntry,
     model::{Point, Reminder},
     Result,
 };
@@ -65,6 +66,8 @@ pub trait Store {
     fn save_points(&self, points: &[Point]) -> Result<()>;
     fn load_reminders(&self) -> Result<Vec<Reminder>>;
     fn save_reminders(&self, reminders: &[Reminder]) -> Result<()>;
+    fn load_history(&self) -> Result<Vec<HistoryEntry>>;
+    fn save_history(&self, entries: &[HistoryEntry]) -> Result<()>;
 }
 
 pub trait Notifier {

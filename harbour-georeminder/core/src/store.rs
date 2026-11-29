@@ -7,6 +7,7 @@ use std::{
 use serde::{de::DeserializeOwned, Serialize};
 
 use crate::{
+    history::HistoryEntry,
     model::{Point, Reminder},
     settings::Settings,
     traits::Store,
@@ -16,6 +17,7 @@ use crate::{
 const POINTS_FILE: &str = "points.json";
 const REMINDERS_FILE: &str = "reminders.json";
 const SETTINGS_FILE: &str = "settings.json";
+const HISTORY_FILE: &str = "history.json";
 
 /// JSON files under one directory. Writes go to a temporary file first,
 /// then rename, so a crash never leaves a half-written document.
@@ -100,6 +102,14 @@ impl Store for JsonStore {
     fn save_reminders(&self, reminders: &[Reminder]) -> Result<()> {
         self.save(REMINDERS_FILE, reminders)
     }
+
+    fn load_history(&self) -> Result<Vec<HistoryEntry>> {
+        self.load(HISTORY_FILE)
+    }
+
+    fn save_history(&self, entries: &[HistoryEntry]) -> Result<()> {
+        self.save(HISTORY_FILE, entries)
+    }
 }
 
 #[cfg(test)]
@@ -175,6 +185,25 @@ mod tests {
         let store = JsonStore::new(&root);
         let error = store.load_points().unwrap_err();
         assert!(error.message().contains("invalid JSON"));
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn history_roundtrip_and_missing_file() {
+        use crate::history::{HistoryAction, HistoryEntry};
+
+        let root = temp_root();
+        let store = JsonStore::new(&root);
+        assert!(store.load_history().unwrap().is_empty());
+
+        let entries = vec![HistoryEntry::new(
+            1_700_000_100,
+            "Дом",
+            "Вынести мусор",
+            HistoryAction::Done,
+        )];
+        store.save_history(&entries).unwrap();
+        assert_eq!(store.load_history().unwrap(), entries);
         fs::remove_dir_all(&root).unwrap();
     }
 

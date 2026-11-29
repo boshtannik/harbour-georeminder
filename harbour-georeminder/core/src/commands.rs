@@ -51,6 +51,10 @@ pub enum Cmd {
     Done {
         id: ReminderId,
     },
+    /// «Вернуть в работу» для разового напоминания, отмеченного выполненным.
+    Reactivate {
+        id: ReminderId,
+    },
     Snooze {
         id: ReminderId,
         minutes: SnoozeMinutes,
@@ -70,6 +74,7 @@ impl Cmd {
             Cmd::DeleteReminder { .. } => "delete_reminder",
             Cmd::TestFire { .. } => "test_fire",
             Cmd::Done { .. } => "done",
+            Cmd::Reactivate { .. } => "reactivate",
             Cmd::Snooze { .. } => "snooze",
             Cmd::Tick => "tick",
         }
@@ -127,6 +132,9 @@ mod tests {
             Cmd::Done {
                 id: ReminderId::new(2),
             },
+            Cmd::Reactivate {
+                id: ReminderId::new(2),
+            },
             Cmd::Snooze {
                 id: ReminderId::new(2),
                 minutes: SnoozeMinutes::Five,
@@ -143,6 +151,7 @@ mod tests {
             "delete_reminder",
             "test_fire",
             "done",
+            "reactivate",
             "snooze",
             "tick",
         ];
