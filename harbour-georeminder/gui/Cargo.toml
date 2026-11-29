@@ -1,0 +1,32 @@
+[package]
+name = "harbour-georeminder"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# GUI is a standalone workspace: host `cargo test --workspace` in the parent
+# must not try to compile Qt/qmetaobject. The RPM builds this crate explicitly.
+[workspace]
+resolver = "2"
+
+[[bin]]
+name = "harbour-georeminder"
+path = "src/main.rs"
+
+[dependencies]
+georeminder-core = { path = "../core" }
+harbour-georeminder-service = { path = "../app" }
+qmetaobject = { path = "../vendor/qmetaobject-sfos-rs/qmetaobject" }
+sailors = { path = "../vendor/sailors" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+env_logger = "0.11"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

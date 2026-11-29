@@ -6,7 +6,9 @@ use georeminder_core::{
     CoreError,
 };
 
-const CONNMAN_SERVICE: &str = "net.connman";
+/// `dbus-send` on SFOS 5.1 accepts only `--dest=NAME`; the two-argument form
+/// `--dest NAME` prints usage and fails, which used to make GPS look disabled.
+const CONNMAN_DEST_ARG: &str = "--dest=net.connman";
 const GPS_TECHNOLOGY: &str = "/net/connman/technology/gps";
 
 /// On SFOS 5.1 the GPS radio is a ConnMan technology with a `Powered`
@@ -32,8 +34,7 @@ impl ConnmanGps {
             .args([
                 "--system",
                 "--print-reply",
-                "--dest",
-                CONNMAN_SERVICE,
+                CONNMAN_DEST_ARG,
                 GPS_TECHNOLOGY,
                 "net.connman.Technology.GetProperties",
             ])
@@ -58,8 +59,7 @@ impl ConnmanGps {
             .args([
                 "--system",
                 "--print-reply",
-                "--dest",
-                CONNMAN_SERVICE,
+                CONNMAN_DEST_ARG,
                 GPS_TECHNOLOGY,
                 "net.connman.Technology.SetProperty",
                 "string:Powered",

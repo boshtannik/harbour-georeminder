@@ -1,0 +1,286 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+import QtPositioning 5.2
+import Nemo.Notifications 1.0
+import Nemo.KeepAlive 1.2
+import Nemo.Configuration 1.0
+import "pages"
+
+ApplicationWindow {
+    id: app
+
+    property var points: []
+    property var reminders: []
+    property var history: []
+    property var settings: ({})
+    property var nearby: null
+    property var cardObj: null
+    property string statusText: "gps_off"
+    property bool gpsOn: false
+    property string errorText: ""
+    property int lastCardSeq: 0
+
+    property Component mainPage: Component { MainPage { } }
+    property Component pointsPage: Component { PointsPage { } }
+    property Component pointPage: Component { PointPage { } }
+    property Component reminderPage: Component { ReminderPage { } }
+    property Component historyPage: Component { HistoryPage { } }
+    property Component settingsPage: Component { SettingsPage { } }
+
+    ConfigurationValue {
+        id: firstRunSeen
+        key: "/apps/harbour-georeminder/firstRunSeen"
+        defaultValue: false
+    }
+
+    function statusLabel() {
+        if (statusText === "watching") return qsTr("Сторожит · GPS включён")
+        if (statusText === "gps_off") return qsTr("Не сторожит · GPS выключен")
+        if (statusText === "no_permission") return qsTr("Не сторожит · нет разрешения")
+        return qsTr("Не сторожит")
+    }
+
+    function triggerLabel(value) {
+        if (value === "arrival") return qsTr("Прибытие")
+        if (value === "departure") return qsTr("Уход")
+        return qsTr("Оба")
+    }
+
+    function actionLabel(value) {
+        if (value === "fired") return qsTr("сработало")
+        if (value === "done") return qsTr("готово")
+        return qsTr("отложено")
+    }
+
+    function formatTime(unixSecs) {
+        var date = new Date(unixSecs * 1000)
+        return ("0" + date.getHours()).slice(-2) + ":" + ("0" + date.getMinutes()).slice(-2)
+    }
+
+    function refresh() {
+        if (typeof bridge === "undefined") return
+        try { points = JSON.parse(bridge.points) } catch (e) { points = [] }
+        try { reminders = JSON.parse(bridge.reminders) } catch (e) { reminders = [] }
+        try { history = JSON.parse(bridge.history) } catch (e) { history = [] }
+        try { settings = JSON.parse(bridge.settings) } catch (e) { settings = ({}) }
+        try { nearby = JSON.parse(bridge.nearby) } catch (e) { nearby = null }
+        statusText = bridge.status
+        gpsOn = bridge.gps_on
+        errorText = bridge.error
+
+        var card = null
+        try { card = JSON.parse(bridge.card) } catch (e) { card = null }
+        if (card && card.seq !== lastCardSeq) {
+            lastCardSeq = card.seq
+            cardObj = card
+            notify.summary = card.title
+            notify.body = card.text
+            notify.previewSummary = card.title
+            notify.previewBody = card.text
+            notify.publish()
+            if (!cardDialog.active) cardDialog.open()
+        }
+    }
+
+    function finishCard() {
+        if (!cardObj) return
+        if (cardObj.is_test) bridge.dismiss_card()
+        else bridge.done(String(cardObj.reminder_id))
+        cardObj = null
+        app.refresh()
+    }
+
+    function snoozeCard(minutes) {
+        if (!cardObj) return
+        if (!cardObj.is_test) bridge.snooze(String(cardObj.reminder_id), String(minutes))
+        else bridge.dismiss_card()
+        cardObj = null
+        app.refresh()
+    }
+
+    initialPage: Component { MainPage { } }
+
+    cover: Component {
+        CoverBackground {
+            Column {
+                anchors.centerIn: parent
+                width: parent.width - 2 * Theme.paddingLarge
+                spacing: Theme.paddingSmall
+
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    source: "image://theme/icon-m-location"
+                }
+
+                Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
+                    elide: Text.ElideRight
+                    text: app.nearby ? app.nearby.name + " · " + app.nearby.distance_m + " м"
+                                     : qsTr("Точек рядом нет")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                }
+            }
+
+            CoverActionList {
+                CoverAction {
+                    iconSource: "image://theme/icon-cover-new"
+                    onTriggered: {
+                        app.activate()
+                        pageStack.push(app.reminderPage)
+                    }
+                }
+                CoverAction {
+                    iconSource: "image://theme/icon-cover-sync"
+                    onTriggered: {
+                        app.activate()
+                        pageStack.push(app.settingsPage)
+                    }
+                }
+            }
+        }
+    }
+
+    KeepAlive {
+        enabled: app.statusText === "watching" || cardDialog.active
+    }
+
+    PositionSource {
+        id: positionSource
+        active: app.gpsOn
+        updateInterval: 5000
+        onPositionChanged: {
+            if (typeof bridge === "undefined") return
+            if (!positionSource.position.latitudeValid || !positionSource.position.longitudeValid) return
+            bridge.push_position(JSON.stringify({
+                lat: positionSource.position.coordinate.latitude,
+                lon: positionSource.position.coordinate.longitude,
+                accuracy: positionSource.position.horizontalAccuracy
+            }))
+        }
+    }
+
+    Notification {
+        id: notify
+        appName: "harbour-georeminder"
+        urgency: Notification.Normal
+        onClicked: app.activate()
+    }
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: true
+        onTriggered: {
+            if (typeof bridge === "undefined") return
+            bridge.poll()
+            app.refresh()
+        }
+    }
+
+    Dialog {
+        id: introDialog
+        DialogHeader {
+            title: qsTr("GeoRemind")
+            acceptText: qsTr("Добавить точку")
+            cancelText: qsTr("Позже")
+        }
+        Label {
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * Theme.horizontalPageMargin
+            wrapMode: Text.Wrap
+            text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую точку.")
+        }
+        onAccepted: {
+            firstRunSeen.value = true
+            firstRunSeen.sync()
+            pageStack.push(app.pointPage)
+        }
+        onRejected: {
+            firstRunSeen.value = true
+            firstRunSeen.sync()
+        }
+    }
+
+    Dialog {
+        id: cardDialog
+        DialogHeader {
+            title: app.cardObj ? app.cardObj.title : ""
+            acceptText: qsTr("✓ Готово")
+            cancelText: qsTr("Закрыть")
+        }
+        Column {
+            width: parent.width
+            spacing: Theme.paddingMedium
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeLarge
+                text: app.cardObj ? app.cardObj.text : ""
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                visible: text !== ""
+                text: app.cardObj && app.cardObj.effective_radius_m > 150
+                      ? qsTr("Эффективный радиус %1 м — точность ниже").arg(app.cardObj.effective_radius_m)
+                      : ""
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                visible: app.cardObj && !app.cardObj.gpsOn
+                text: qsTr("GPS выключен — напоминание не сработает само")
+            }
+
+            ComboBox {
+                id: snoozeCombo
+                width: parent.width
+                label: qsTr("Отложить")
+                menu: ContextMenu {
+                    MenuItem { text: "1 " + qsTr("мин") }
+                    MenuItem { text: "5 " + qsTr("мин") }
+                    MenuItem { text: "10 " + qsTr("мин") }
+                    MenuItem { text: "15 " + qsTr("мин") }
+                }
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Отложить")
+                onClicked: app.snoozeCard([1, 5, 10, 15][snoozeCombo.currentIndex])
+            }
+        }
+        onAccepted: app.finishCard()
+        onRejected: {
+            bridge.dismiss_card()
+            cardObj = null
+        }
+    }
+
+    Component.onCompleted: {
+        if (typeof bridge === "undefined") return
+        refresh()
+        var args = Qt.application.arguments
+        for (var i = 1; i < args.length; ++i) {
+            if (args[i].indexOf("geo:") !== 0) continue
+            var parsed = JSON.parse(bridge.parse_location(args[i]))
+            if (!parsed.ok) continue
+            pageStack.push(app.pointPage, {
+                initialName: parsed.label,
+                initialLat: parsed.lat,
+                initialLon: parsed.lon,
+                hasCoords: true
+            })
+        }
+        if (!firstRunSeen.value && points.length === 0) introDialog.open()
+    }
+}

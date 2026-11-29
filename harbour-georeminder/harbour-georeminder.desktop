@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=GeoRemind
+Name[ru]=GeoRemind
+Comment=Geo reminders
+Comment[ru]=Гео-напоминания
+Icon=harbour-georeminder
+Exec=harbour-georeminder
+MimeType=x-scheme-handler/geo;
+
+[X-Sailjail]
+Sandboxing=Disabled

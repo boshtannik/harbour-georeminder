@@ -1,2 +1,5 @@
 /target/
+/gui/target/
 **/*.rs.bk
+*.rpm
+/icon-drafts/
