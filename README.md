@@ -1,4 +1,10 @@
-# GeoRemind
+<p align="center">
+  <img src="harbour-georeminder/icons/172x172/harbour-georeminder.png" width="128" alt="GeoRemind icon">
+</p>
+
+<h1 align="center">GeoRemind</h1>
+
+<p align="center"><strong>Reminders that know where you are.</strong></p>
 
 GeoRemind is a small offline geo-reminder app for Sailfish OS. It reminds you about things when you reach — or leave — a place.
 
