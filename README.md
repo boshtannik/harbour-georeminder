@@ -2,6 +2,8 @@
 
 GeoRemind is a small offline geo-reminder app for Sailfish OS. It reminds you about things when you reach — or leave — a place.
 
+The application sources are in [`harbour-georeminder/`](harbour-georeminder/).
+
 ## What it is for
 
 Save a point (your home, a shop, a gas station), attach a reminder with a radius, and choose when it should fire: on arrival, on departure, or both. GeoRemind watches your location in the background and notifies you at the right moment, with a choice of sounds. It works without a network connection and has no built-in map.
@@ -27,6 +29,7 @@ The ready-made RPM for Sailfish OS 5.1 (aarch64) is attached to the
 ## Build
 
 ```sh
+cd harbour-georeminder
 sg docker -c './mbuild.sh --release'
 ```
 
