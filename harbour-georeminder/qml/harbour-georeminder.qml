@@ -54,6 +54,7 @@ ApplicationWindow {
     property Component reminderPage: Component { ReminderPage { } }
     property Component historyPage: Component { HistoryPage { } }
     property Component settingsPage: Component { SettingsPage { } }
+    property Component aboutPage: Component { AboutPage { } }
 
     ConfigurationValue {
         id: firstRunSeen

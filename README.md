@@ -23,6 +23,7 @@ Save a location (your home, a shop, a gas station), attach a reminder with a rad
 - Turn on vibration so a reminder in your pocket is easier to notice.
 - When it fires, mark it done or snooze it for 1, 5, 10 or 15 minutes.
 - Manage everything with simple swipes and dropdowns, designed for one-handed use.
+- Open **About** from the pull-down menu for a short guide and the current version.
 
 Coordinates can be entered as `lat, lon`, `geo:` links, Google Maps / OSM links, DMS, geohash, UTM or MGRS.
 
@@ -33,7 +34,7 @@ The interface follows the device locale. English is the source and fallback lang
 ## Install
 
 ```sh
-devel-su rpm -Uvh harbour-georeminder-1.2.0-1.aarch64.rpm
+devel-su rpm -Uvh harbour-georeminder-1.3.0-1.aarch64.rpm
 ```
 
 The ready-made RPM for Sailfish OS 5.1 (aarch64) is attached to the

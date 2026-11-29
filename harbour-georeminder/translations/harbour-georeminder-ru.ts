@@ -2,6 +2,54 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru">
 <context>
+    <name>AboutPage</name>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="16" />
+        <source>About</source>
+        <translation>О приложении</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="22" />
+        <source>GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.</source>
+        <translation>GeoRemind — гео-напоминания для Sailfish OS. Без сети, карты и аккаунта: только текст, координаты и GPS.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="25" />
+        <source>How to use</source>
+        <translation>Как пользоваться</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="31" />
+        <source>1. Add a location — from GPS, by coordinates or from a copied geo: link.</source>
+        <translation>1. Добавьте локацию — из GPS, по координатам или из скопированной ссылки geo:.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="38" />
+        <source>2. Create a reminder: write the text, pick a location, radius and trigger — arrival, departure or both.</source>
+        <translation>2. Создайте напоминание: напишите текст, выберите локацию, радиус и событие — прибытие, уход или оба.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="45" />
+        <source>3. Choose a sound, vibration and repeat. When you get close, a card and an alert appear. You can mark it done, snooze it or put it back to work.</source>
+        <translation>3. Выберите звук, вибрацию и повтор сигнала. Когда вы окажетесь рядом, появится карточка и сигнал. Напоминание можно отметить как готовое, отложить или вернуть в работу.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="48" />
+        <source>Important</source>
+        <translation>Важно</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="54" />
+        <source>GeoRemind must keep running in the background and must not be force-closed. Location must also be on in device settings — otherwise the watcher cannot track your position and the reminder will not fire.</source>
+        <translation>GeoRemind должен оставаться запущенным в фоне и не должен закрываться принудительно. Геолокация в настройках устройства тоже должна быть включена — иначе сторож не сможет следить за местоположением и напоминание не сработает.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="61" />
+        <source>Version</source>
+        <translation>Версия</translation>
+    </message>
+</context>
+<context>
     <name>HistoryPage</name>
     <message>
         <location filename="qml/pages/HistoryPage.qml" line="15" />
@@ -113,6 +161,11 @@
     </message>
     <message>
         <location filename="qml/pages/MainPage.qml" line="129" />
+        <source>About</source>
+        <translation>О приложении</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/MainPage.qml" line="130" />
         <source>Add reminder</source>
         <translation>Добавить напоминание</translation>
     </message>
@@ -453,225 +506,215 @@
         <source>Warn when GPS is off</source>
         <translation>Предупреждать о выключенном GPS</translation>
     </message>
-    <message>
-        <location filename="qml/pages/SettingsPage.qml" line="78" />
-        <source>About</source>
-        <translation>О приложении</translation>
-    </message>
-    <message>
-        <location filename="qml/pages/SettingsPage.qml" line="86" />
-        <source>GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.</source>
-        <translation>GeoRemind — гео-напоминания для Sailfish OS. Без сети, карты и аккаунта: только текст, координаты и GPS.</translation>
-    </message>
 </context>
 <context>
     <name>harbour-georeminder</name>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="65" />
+        <location filename="qml/harbour-georeminder.qml" line="66" />
         <source>Watching · location on</source>
         <translation>Сторожит · геолокация включена</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="69" />
+        <location filename="qml/harbour-georeminder.qml" line="70" />
         <source>Not watching · location off</source>
         <translation>Не сторожит · геолокация выключена</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="70" />
+        <location filename="qml/harbour-georeminder.qml" line="71" />
         <source>Not watching</source>
         <translation>Не сторожит</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="74" />
+        <location filename="qml/harbour-georeminder.qml" line="75" />
         <source>Arrival</source>
         <translation>Прибытие</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="75" />
+        <location filename="qml/harbour-georeminder.qml" line="76" />
         <source>Departure</source>
         <translation>Уход</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="76" />
+        <location filename="qml/harbour-georeminder.qml" line="77" />
         <source>Both</source>
         <translation>Оба</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="80" />
+        <location filename="qml/harbour-georeminder.qml" line="81" />
         <source>fired</source>
         <translation>сработало</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="81" />
+        <location filename="qml/harbour-georeminder.qml" line="82" />
         <source>ready</source>
         <translation>готово</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="82" />
+        <location filename="qml/harbour-georeminder.qml" line="83" />
         <source>snoozed</source>
         <translation>отложено</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="88" />
+        <location filename="qml/harbour-georeminder.qml" line="89" />
         <source>Invalid latitude</source>
         <translation>Неверная широта</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="89" />
+        <location filename="qml/harbour-georeminder.qml" line="90" />
         <source>Invalid longitude</source>
         <translation>Неверная долгота</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="90" />
+        <location filename="qml/harbour-georeminder.qml" line="91" />
         <source>Could not save location</source>
         <translation>Не удалось сохранить локацию</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="91" />
+        <location filename="qml/harbour-georeminder.qml" line="92" />
         <source>Invalid location number</source>
         <translation>Неверный номер локации</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="92" />
+        <location filename="qml/harbour-georeminder.qml" line="93" />
         <source>Select a location</source>
         <translation>Выберите локацию</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="93" />
+        <location filename="qml/harbour-georeminder.qml" line="94" />
         <source>Invalid radius</source>
         <translation>Неверный радиус</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="94" />
+        <location filename="qml/harbour-georeminder.qml" line="95" />
         <source>Invalid trigger</source>
         <translation>Неверный триггер</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="95" />
+        <location filename="qml/harbour-georeminder.qml" line="96" />
         <source>Invalid repeat setting</source>
         <translation>Неверный повтор</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="96" />
+        <location filename="qml/harbour-georeminder.qml" line="97" />
         <source>Invalid alert mode</source>
         <translation>Неверный режим сигнала</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="97" />
+        <location filename="qml/harbour-georeminder.qml" line="98" />
         <source>Invalid vibration setting</source>
         <translation>Неверная вибрация</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="98" />
+        <location filename="qml/harbour-georeminder.qml" line="99" />
         <source>Could not save reminder</source>
         <translation>Не удалось сохранить напоминание</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="99" />
+        <location filename="qml/harbour-georeminder.qml" line="100" />
         <source>Invalid reminder number</source>
         <translation>Неверный номер напоминания</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="100" />
+        <location filename="qml/harbour-georeminder.qml" line="101" />
         <source>Invalid snooze time</source>
         <translation>Неверное время отложки</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="101" />
+        <location filename="qml/harbour-georeminder.qml" line="102" />
         <source>Invalid poll interval</source>
         <translation>Неверная частота слежения</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="102" />
+        <location filename="qml/harbour-georeminder.qml" line="103" />
         <source>Location is off in device settings</source>
         <translation>Геолокация выключена в настройках устройства</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="103" />
+        <location filename="qml/harbour-georeminder.qml" line="104" />
         <source>Could not turn on location</source>
         <translation>Не удалось включить геолокацию</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="121" />
+        <location filename="qml/harbour-georeminder.qml" line="122" />
         <source>done</source>
         <translation>выполнено</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="124" />
+        <location filename="qml/harbour-georeminder.qml" line="125" />
         <source>snoozed until</source>
         <translation>отложено до</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="125" />
+        <location filename="qml/harbour-georeminder.qml" line="126" />
         <source>active</source>
         <translation>активно</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="193" />
+        <location filename="qml/harbour-georeminder.qml" line="194" />
         <source>GPS off</source>
         <translation>GPS выключен</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="194" />
+        <location filename="qml/harbour-georeminder.qml" line="195" />
         <source>Active reminders won't fire until you turn on location</source>
         <translation>Активные напоминания не сработают, пока не включите геолокацию</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="271" />
+        <location filename="qml/harbour-georeminder.qml" line="272" />
         <source>No locations nearby</source>
         <translation>Локаций рядом нет</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="384" />
+        <location filename="qml/harbour-georeminder.qml" line="385" />
         <source>GeoRemind</source>
         <translation>GeoRemind</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="385" />
+        <location filename="qml/harbour-georeminder.qml" line="386" />
         <source>Add location</source>
         <translation>Добавить локацию</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="386" />
+        <location filename="qml/harbour-georeminder.qml" line="387" />
         <source>Later</source>
         <translation>Позже</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="393" />
+        <location filename="qml/harbour-georeminder.qml" line="394" />
         <source>GeoRemind uses GPS. Allow location access and add your first location.</source>
         <translation>GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую локацию.</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="421" />
+        <location filename="qml/harbour-georeminder.qml" line="422" />
         <source>✓ Done</source>
         <translation>✓ Готово</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="422" />
+        <location filename="qml/harbour-georeminder.qml" line="423" />
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="440" />
+        <location filename="qml/harbour-georeminder.qml" line="441" />
         <source>Effective radius %1 m — lower accuracy</source>
         <translation>Эффективный радиус %1 м — точность ниже</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="450" />
+        <location filename="qml/harbour-georeminder.qml" line="451" />
         <source>GPS off — the reminder won't fire by itself</source>
         <translation>GPS выключен — напоминание не сработает само</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="456" />
-        <location filename="qml/harbour-georeminder.qml" line="467" />
+        <location filename="qml/harbour-georeminder.qml" line="457" />
+        <location filename="qml/harbour-georeminder.qml" line="468" />
         <source>Snooze</source>
         <translation>Отложить</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="458" />
         <location filename="qml/harbour-georeminder.qml" line="459" />
         <location filename="qml/harbour-georeminder.qml" line="460" />
         <location filename="qml/harbour-georeminder.qml" line="461" />
+        <location filename="qml/harbour-georeminder.qml" line="462" />
         <source>min</source>
         <translation>мин</translation>
     </message>

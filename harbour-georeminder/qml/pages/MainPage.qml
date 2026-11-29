@@ -121,8 +121,9 @@ Page {
             hintText: qsTr("Pull down to add a reminder")
         }
 
-        // Jack: «Добавить напоминание» — самый последний пункт верхнего меню.
+        // Jack: «О приложении» — самый первый пункт, «Добавить напоминание» — самый последний.
         PullDownMenu {
+            MenuItem { text: qsTr("About"); onClicked: pageStack.push(app.aboutPage) }
             MenuItem { text: qsTr("History"); onClicked: pageStack.push(app.historyPage) }
             MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(app.settingsPage) }
             MenuItem { text: qsTr("Locations"); onClicked: pageStack.push(app.pointsPage) }

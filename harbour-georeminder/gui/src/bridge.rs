@@ -194,6 +194,9 @@ pub struct AppBridge {
     error: qt_property!(QString; NOTIFY error_changed),
     error_changed: qt_signal!(),
 
+    app_version: qt_property!(QString; NOTIFY app_version_changed),
+    app_version_changed: qt_signal!(),
+
     gps_on: qt_property!(bool; NOTIFY gps_on_changed),
     gps_on_changed: qt_signal!(),
 
@@ -210,6 +213,8 @@ pub struct AppBridge {
     /// Первый запуск: загрузить JSON и сделать один шаг сторожа. Состояние
     /// геолокации задаёт QML через `set_gps_on()` из живого `LocationConfiguration`.
     init: qt_method!(pub fn init(&mut self) {
+        self.app_version = QString::from(env!("CARGO_PKG_VERSION"));
+        self.app_version_changed();
         if self.service.is_some() {
             return;
         }

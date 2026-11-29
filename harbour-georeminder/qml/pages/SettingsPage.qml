@@ -75,16 +75,6 @@ Page {
                 }
             }
 
-            SectionHeader { text: qsTr("About") }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                color: Theme.secondaryColor
-                font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.")
-            }
         }
     }
 }

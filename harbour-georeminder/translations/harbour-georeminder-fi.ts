@@ -2,6 +2,54 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="fi">
 <context>
+    <name>AboutPage</name>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="16" />
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="22" />
+        <source>GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.</source>
+        <translation>GeoRemind — sijaintimuistutukset Sailfish OS:lle. Ei verkkoa, karttaa tai tiliä: vain teksti, koordinaatit ja GPS.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="25" />
+        <source>How to use</source>
+        <translation>Käyttö</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="31" />
+        <source>1. Add a location — from GPS, by coordinates or from a copied geo: link.</source>
+        <translation>1. Lisää sijainti — GPS:stä, koordinaateista tai kopioidusta geo:-linkistä.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="38" />
+        <source>2. Create a reminder: write the text, pick a location, radius and trigger — arrival, departure or both.</source>
+        <translation>2. Luo muistutus: kirjoita teksti, valitse sijainti, säde ja laukaisin — saapuminen, lähtö tai molemmat.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="45" />
+        <source>3. Choose a sound, vibration and repeat. When you get close, a card and an alert appear. You can mark it done, snooze it or put it back to work.</source>
+        <translation>3. Valitse ääni, värinä ja toisto. Kun olet lähellä, näkyviin tulee kortti ja hälytys. Voit merkitä muistutuksen suoritetuksi, lykätä sitä tai palauttaa työhön.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="48" />
+        <source>Important</source>
+        <translation>Tärkeää</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="54" />
+        <source>GeoRemind must keep running in the background and must not be force-closed. Location must also be on in device settings — otherwise the watcher cannot track your position and the reminder will not fire.</source>
+        <translation>GeoRemindin on jatkettava toimintaansa taustalla, eikä sitä saa sulkea väkisin. Sijainti on myös otettava käyttöön laitteen asetuksissa — muuten valvonta ei voi seurata sijaintia eikä muistutus laukaisu.</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/AboutPage.qml" line="61" />
+        <source>Version</source>
+        <translation>Versio</translation>
+    </message>
+</context>
+<context>
     <name>HistoryPage</name>
     <message>
         <location filename="qml/pages/HistoryPage.qml" line="15" />
@@ -113,6 +161,11 @@
     </message>
     <message>
         <location filename="qml/pages/MainPage.qml" line="129" />
+        <source>About</source>
+        <translation>Tietoja</translation>
+    </message>
+    <message>
+        <location filename="qml/pages/MainPage.qml" line="130" />
         <source>Add reminder</source>
         <translation>Lisää muistutus</translation>
     </message>
@@ -453,225 +506,215 @@
         <source>Warn when GPS is off</source>
         <translation>Varoita, jos GPS on pois päältä</translation>
     </message>
-    <message>
-        <location filename="qml/pages/SettingsPage.qml" line="78" />
-        <source>About</source>
-        <translation>Tietoja</translation>
-    </message>
-    <message>
-        <location filename="qml/pages/SettingsPage.qml" line="86" />
-        <source>GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.</source>
-        <translation>GeoRemind — sijaintimuistutukset Sailfish OS:lle. Ei verkkoa, karttaa tai tiliä: vain teksti, koordinaatit ja GPS.</translation>
-    </message>
 </context>
 <context>
     <name>harbour-georeminder</name>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="65" />
+        <location filename="qml/harbour-georeminder.qml" line="66" />
         <source>Watching · location on</source>
         <translation>Valvonta · sijainti päällä</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="69" />
+        <location filename="qml/harbour-georeminder.qml" line="70" />
         <source>Not watching · location off</source>
         <translation>Ei valvonta · sijainti pois päältä</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="70" />
+        <location filename="qml/harbour-georeminder.qml" line="71" />
         <source>Not watching</source>
         <translation>Ei valvonta</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="74" />
+        <location filename="qml/harbour-georeminder.qml" line="75" />
         <source>Arrival</source>
         <translation>Saapuminen</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="75" />
+        <location filename="qml/harbour-georeminder.qml" line="76" />
         <source>Departure</source>
         <translation>Lähtö</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="76" />
+        <location filename="qml/harbour-georeminder.qml" line="77" />
         <source>Both</source>
         <translation>Molemmat</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="80" />
+        <location filename="qml/harbour-georeminder.qml" line="81" />
         <source>fired</source>
         <translation>laukaisi</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="81" />
+        <location filename="qml/harbour-georeminder.qml" line="82" />
         <source>ready</source>
         <translation>valmis</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="82" />
+        <location filename="qml/harbour-georeminder.qml" line="83" />
         <source>snoozed</source>
         <translation>lykätty</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="88" />
+        <location filename="qml/harbour-georeminder.qml" line="89" />
         <source>Invalid latitude</source>
         <translation>Virheellinen leveysaste</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="89" />
+        <location filename="qml/harbour-georeminder.qml" line="90" />
         <source>Invalid longitude</source>
         <translation>Virheellinen pituusaste</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="90" />
+        <location filename="qml/harbour-georeminder.qml" line="91" />
         <source>Could not save location</source>
         <translation>Sijaintia ei voitu tallentaa</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="91" />
+        <location filename="qml/harbour-georeminder.qml" line="92" />
         <source>Invalid location number</source>
         <translation>Virheellinen sijaintinumero</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="92" />
+        <location filename="qml/harbour-georeminder.qml" line="93" />
         <source>Select a location</source>
         <translation>Valitse sijainti</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="93" />
+        <location filename="qml/harbour-georeminder.qml" line="94" />
         <source>Invalid radius</source>
         <translation>Virheellinen säde</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="94" />
+        <location filename="qml/harbour-georeminder.qml" line="95" />
         <source>Invalid trigger</source>
         <translation>Virheellinen laukaisin</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="95" />
+        <location filename="qml/harbour-georeminder.qml" line="96" />
         <source>Invalid repeat setting</source>
         <translation>Virheellinen toisto</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="96" />
+        <location filename="qml/harbour-georeminder.qml" line="97" />
         <source>Invalid alert mode</source>
         <translation>Virheellinen hälytystila</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="97" />
+        <location filename="qml/harbour-georeminder.qml" line="98" />
         <source>Invalid vibration setting</source>
         <translation>Virheellinen värinäasetus</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="98" />
+        <location filename="qml/harbour-georeminder.qml" line="99" />
         <source>Could not save reminder</source>
         <translation>Muistutusta ei voitu tallentaa</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="99" />
+        <location filename="qml/harbour-georeminder.qml" line="100" />
         <source>Invalid reminder number</source>
         <translation>Virheellinen muistutusnumero</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="100" />
+        <location filename="qml/harbour-georeminder.qml" line="101" />
         <source>Invalid snooze time</source>
         <translation>Virheellinen lykkäysaika</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="101" />
+        <location filename="qml/harbour-georeminder.qml" line="102" />
         <source>Invalid poll interval</source>
         <translation>Virheellinen kyselyväli</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="102" />
+        <location filename="qml/harbour-georeminder.qml" line="103" />
         <source>Location is off in device settings</source>
         <translation>Sijainti on pois päältä laitteen asetuksissa</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="103" />
+        <location filename="qml/harbour-georeminder.qml" line="104" />
         <source>Could not turn on location</source>
         <translation>Sijaintia ei voitu ottaa käyttöön</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="121" />
+        <location filename="qml/harbour-georeminder.qml" line="122" />
         <source>done</source>
         <translation>suoritettu</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="124" />
+        <location filename="qml/harbour-georeminder.qml" line="125" />
         <source>snoozed until</source>
         <translation>lykätty ajankohtaan</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="125" />
+        <location filename="qml/harbour-georeminder.qml" line="126" />
         <source>active</source>
         <translation>aktiivinen</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="193" />
+        <location filename="qml/harbour-georeminder.qml" line="194" />
         <source>GPS off</source>
         <translation>GPS pois päältä</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="194" />
+        <location filename="qml/harbour-georeminder.qml" line="195" />
         <source>Active reminders won't fire until you turn on location</source>
         <translation>Aktiiviset muistutukset eivät laukaisu ennen kuin sijainti otetaan käyttöön</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="271" />
+        <location filename="qml/harbour-georeminder.qml" line="272" />
         <source>No locations nearby</source>
         <translation>Ei sijainteja lähellä</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="384" />
+        <location filename="qml/harbour-georeminder.qml" line="385" />
         <source>GeoRemind</source>
         <translation>GeoRemind</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="385" />
+        <location filename="qml/harbour-georeminder.qml" line="386" />
         <source>Add location</source>
         <translation>Lisää sijainti</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="386" />
+        <location filename="qml/harbour-georeminder.qml" line="387" />
         <source>Later</source>
         <translation>Myöhemmin</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="393" />
+        <location filename="qml/harbour-georeminder.qml" line="394" />
         <source>GeoRemind uses GPS. Allow location access and add your first location.</source>
         <translation>GeoRemind käyttää GPS:ää. Salli sijainti ja lisää ensimmäinen sijaintisi.</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="421" />
+        <location filename="qml/harbour-georeminder.qml" line="422" />
         <source>✓ Done</source>
         <translation>✓ Valmis</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="422" />
+        <location filename="qml/harbour-georeminder.qml" line="423" />
         <source>Close</source>
         <translation>Sulje</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="440" />
+        <location filename="qml/harbour-georeminder.qml" line="441" />
         <source>Effective radius %1 m — lower accuracy</source>
         <translation>Tehollinen säde %1 m — tarkkuus alhaisempi</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="450" />
+        <location filename="qml/harbour-georeminder.qml" line="451" />
         <source>GPS off — the reminder won't fire by itself</source>
         <translation>GPS pois päältä — muistutus ei laukaisu itsestään</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="456" />
-        <location filename="qml/harbour-georeminder.qml" line="467" />
+        <location filename="qml/harbour-georeminder.qml" line="457" />
+        <location filename="qml/harbour-georeminder.qml" line="468" />
         <source>Snooze</source>
         <translation>Lykkää</translation>
     </message>
     <message>
-        <location filename="qml/harbour-georeminder.qml" line="458" />
         <location filename="qml/harbour-georeminder.qml" line="459" />
         <location filename="qml/harbour-georeminder.qml" line="460" />
         <location filename="qml/harbour-georeminder.qml" line="461" />
+        <location filename="qml/harbour-georeminder.qml" line="462" />
         <source>min</source>
         <translation>min</translation>
     </message>
