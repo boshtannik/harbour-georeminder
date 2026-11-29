@@ -15,9 +15,19 @@ Dialog {
                && latField.text.trim().length > 0
                && lonField.text.trim().length > 0
 
+    function mapUrl() {
+        if (latField.text.trim() === "" || lonField.text.trim() === "") return ""
+        var lat = Number(latField.text)
+        var lon = Number(lonField.text)
+        if (!isFinite(lat) || !isFinite(lon)) return ""
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return ""
+        return "geo:" + lat + "," + lon + "?z=15"
+    }
+
     onAccepted: {
         bridge.save_point(
-            String(editId), nameField.text, latField.text, lonField.text)
+            editId !== 0 ? String(editId) : "",
+            nameField.text, latField.text, lonField.text)
         app.refresh()
     }
 
@@ -91,16 +101,29 @@ Dialog {
                 validator: DoubleValidator { bottom: -180; top: 180; decimals: 7 }
             }
 
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Выбрать на карте")
-                onClicked: {
-                    // Открываем карту рядом с текущим местом, если оно уже известно.
-                    var position = JSON.parse(bridge.current_position())
-                    var url = position.ok
-                        ? "geo:" + position.lat.toFixed(6) + "," + position.lon.toFixed(6) + "?z=15"
-                        : "geo:0,0"
-                    Qt.openUrlExternally(url)
+            Row {
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                x: Theme.horizontalPageMargin
+                spacing: Theme.paddingSmall
+
+                Button {
+                    width: (parent.width - parent.spacing) / 2
+                    text: qsTr("Выбрать на карте")
+                    onClicked: {
+                        // Открываем карту рядом с текущим местом, если оно уже известно.
+                        var position = JSON.parse(bridge.current_position())
+                        var url = position.ok
+                            ? "geo:" + position.lat.toFixed(6) + "," + position.lon.toFixed(6) + "?z=15"
+                            : "geo:0,0"
+                        Qt.openUrlExternally(url)
+                    }
+                }
+
+                Button {
+                    width: (parent.width - parent.spacing) / 2
+                    text: qsTr("Проверить на карте")
+                    enabled: page.mapUrl() !== ""
+                    onClicked: Qt.openUrlExternally(page.mapUrl())
                 }
             }
 
@@ -110,7 +133,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("В карте: найдите место → долгое нажатие на точку → «Поделиться» → GeoRemind. Мы возьмём только координаты и заполним поля; останется свайп вправо. Если карта не вернёт координаты — введите их вручную.")
+                text: qsTr("«Выбрать на карте»: найдите место → долгое нажатие на точку → «Поделиться» → GeoRemind, и поля заполнятся сами. «Проверить на карте» просто покажет введённые координаты на карте. Если карта не вернёт координаты — введите их вручную.")
             }
 
             Label {

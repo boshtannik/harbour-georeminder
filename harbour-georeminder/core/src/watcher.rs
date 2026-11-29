@@ -150,7 +150,7 @@ mod tests {
 
     use super::*;
     use crate::{
-        model::{PointId, RadiusMeters, ReminderId, Repeat, Trigger},
+        model::{PointId, RadiusMeters, ReminderId, ReminderSound, Repeat, Trigger},
         traits::{FixedLocationSource, LocationSample},
     };
 
@@ -195,6 +195,7 @@ mod tests {
                 RadiusMeters::new(100).unwrap(),
                 Trigger::Arrival,
                 Repeat::EveryTime,
+                ReminderSound::default(),
             )
             .expect("reminder added")
     }

@@ -9,8 +9,9 @@ Dialog {
 
     onAccepted: {
         bridge.save_reminder(
-            String(editId), textField.text, pointId(),
-            String(selectedRadius), selectedTrigger, selectedRepeat)
+            editId !== 0 ? String(editId) : "",
+            textField.text, pointId(),
+            String(selectedRadius), selectedTrigger, selectedRepeat, selectedSound)
         app.refresh()
     }
 
@@ -20,21 +21,25 @@ Dialog {
     property int editRadius: 150
     property string editTrigger: "arrival"
     property string editRepeat: "every_time"
+    property string editSound: "mi_la_la_la"
 
     property int selectedPointIndex: 0
     property int selectedRadius: 150
     property string selectedTrigger: "arrival"
     property string selectedRepeat: "every_time"
+    property string selectedSound: "mi_la_la_la"
 
     readonly property var radiusValues: [50, 100, 150, 300, 500]
     readonly property var triggerValues: ["arrival", "departure", "both"]
     readonly property var repeatValues: ["every_time", "once"]
+    readonly property var soundValues: ["mi_la_la_la", "double_beep", "rising"]
 
     Component.onCompleted: {
         bridge.clear_error()
         selectedRadius = editId !== 0 ? editRadius : 150
         selectedTrigger = editId !== 0 ? editTrigger : "arrival"
         selectedRepeat = editId !== 0 ? editRepeat : "every_time"
+        selectedSound = soundValues.indexOf(editSound) >= 0 ? editSound : soundValues[0]
         var ids = app.points.map(function(point) { return point.id })
         selectedPointIndex = editId !== 0 ? Math.max(0, ids.indexOf(editPointId)) : 0
     }
@@ -139,6 +144,20 @@ Dialog {
                 onCurrentIndexChanged: selectedRepeat = repeatValues[currentIndex]
             }
 
+            ComboBox {
+                width: parent.width
+                label: qsTr("Звук")
+                currentIndex: soundValues.indexOf(selectedSound)
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Ми + ля-ля-ля") }
+                    MenuItem { text: qsTr("Двойной сигнал") }
+                    MenuItem { text: qsTr("Восходящий") }
+                }
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0) selectedSound = soundValues[currentIndex]
+                }
+            }
+
             Label {
                 visible: app.errorText !== ""
                 x: Theme.horizontalPageMargin
@@ -158,7 +177,7 @@ Dialog {
                     bridge.preview_card(
                         textField.text || qsTr("Например, Покормить собаку"),
                         names[Math.min(selectedPointIndex, names.length - 1)] || "",
-                        String(selectedRadius), selectedTrigger)
+                        String(selectedRadius), selectedTrigger, selectedSound)
                 }
             }
         }

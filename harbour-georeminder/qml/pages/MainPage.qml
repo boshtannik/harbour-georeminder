@@ -82,7 +82,8 @@ Page {
                 editPointId: modelData.point_id,
                 editRadius: modelData.radius_m,
                 editTrigger: modelData.trigger,
-                editRepeat: modelData.repeat
+                editRepeat: modelData.repeat,
+                editSound: modelData.sound
             })
 
             menu: ContextMenu {
@@ -90,7 +91,7 @@ Page {
                     text: qsTr("Проверить")
                     onClicked: bridge.preview_card(
                         modelData.text, modelData.point_name,
-                        String(modelData.radius_m), modelData.trigger)
+                        String(modelData.radius_m), modelData.trigger, modelData.sound)
                 }
                 MenuItem {
                     text: qsTr("Удалить")

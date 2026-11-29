@@ -1,6 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import QtPositioning 5.2
+import QtMultimedia 5.0
 import Nemo.Notifications 1.0
 import Nemo.KeepAlive 1.2
 import Nemo.Configuration 1.0
@@ -57,6 +58,34 @@ ApplicationWindow {
         return ("0" + date.getHours()).slice(-2) + ":" + ("0" + date.getMinutes()).slice(-2)
     }
 
+    function soundFile(sound) {
+        if (sound === "double_beep") return "double_beep.wav"
+        if (sound === "rising") return "rising.wav"
+        return "mi_la_la_la.wav"
+    }
+
+    function soundUrl(sound) {
+        return Qt.resolvedUrl("sounds/" + soundFile(sound))
+    }
+
+    // Notification.sound хочет путь без схемы file://.
+    function soundPath(sound) {
+        return soundUrl(sound).toString().replace("file://", "")
+    }
+
+    function playSound(sound) {
+        if (sound === "double_beep") {
+            soundDouble.stop()
+            soundDouble.play()
+        } else if (sound === "rising") {
+            soundRising.stop()
+            soundRising.play()
+        } else {
+            soundMi.stop()
+            soundMi.play()
+        }
+    }
+
     function refresh() {
         if (typeof bridge === "undefined") return
         try { points = JSON.parse(bridge.points) } catch (e) { points = [] }
@@ -77,7 +106,9 @@ ApplicationWindow {
             notify.body = card.text
             notify.previewSummary = card.title
             notify.previewBody = card.text
+            notify.sound = app.soundPath(card.sound)
             notify.publish()
+            app.playSound(card.sound)
             if (!cardDialog.active) cardDialog.open()
         }
     }
@@ -160,6 +191,10 @@ ApplicationWindow {
         }
     }
 
+    SoundEffect { id: soundMi; source: app.soundUrl("mi_la_la_la") }
+    SoundEffect { id: soundDouble; source: app.soundUrl("double_beep") }
+    SoundEffect { id: soundRising; source: app.soundUrl("rising") }
+
     Notification {
         id: notify
         appName: "harbour-georeminder"
@@ -180,16 +215,27 @@ ApplicationWindow {
 
     Dialog {
         id: introDialog
-        DialogHeader {
-            title: qsTr("GeoRemind")
-            acceptText: qsTr("Добавить точку")
-            cancelText: qsTr("Позже")
-        }
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
-            wrapMode: Text.Wrap
-            text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую точку.")
+        SilicaFlickable {
+            anchors.fill: parent
+            contentHeight: introColumn.height
+
+            Column {
+                id: introColumn
+                width: parent.width
+
+                DialogHeader {
+                    title: qsTr("GeoRemind")
+                    acceptText: qsTr("Добавить точку")
+                    cancelText: qsTr("Позже")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую точку.")
+                }
+            }
         }
         onAccepted: {
             firstRunSeen.value = true
@@ -204,59 +250,66 @@ ApplicationWindow {
 
     Dialog {
         id: cardDialog
-        DialogHeader {
-            title: app.cardObj ? app.cardObj.title : ""
-            acceptText: qsTr("✓ Готово")
-            cancelText: qsTr("Закрыть")
-        }
-        Column {
-            width: parent.width
-            spacing: Theme.paddingMedium
+        SilicaFlickable {
+            anchors.fill: parent
+            contentHeight: cardColumn.height
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeLarge
-                text: app.cardObj ? app.cardObj.text : ""
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                visible: text !== ""
-                text: app.cardObj && app.cardObj.effective_radius_m > 150
-                      ? qsTr("Эффективный радиус %1 м — точность ниже").arg(app.cardObj.effective_radius_m)
-                      : ""
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                visible: app.cardObj && !app.cardObj.gpsOn
-                text: qsTr("GPS выключен — напоминание не сработает само")
-            }
-
-            ComboBox {
-                id: snoozeCombo
+            Column {
+                id: cardColumn
                 width: parent.width
-                label: qsTr("Отложить")
-                menu: ContextMenu {
-                    MenuItem { text: "1 " + qsTr("мин") }
-                    MenuItem { text: "5 " + qsTr("мин") }
-                    MenuItem { text: "10 " + qsTr("мин") }
-                    MenuItem { text: "15 " + qsTr("мин") }
-                }
-            }
+                spacing: Theme.paddingMedium
 
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Отложить")
-                onClicked: app.snoozeCard([1, 5, 10, 15][snoozeCombo.currentIndex])
+                DialogHeader {
+                    title: app.cardObj ? app.cardObj.title : ""
+                    acceptText: qsTr("✓ Готово")
+                    cancelText: qsTr("Закрыть")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeLarge
+                    text: app.cardObj ? app.cardObj.text : ""
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    visible: text !== ""
+                    text: app.cardObj && app.cardObj.effective_radius_m > 150
+                          ? qsTr("Эффективный радиус %1 м — точность ниже").arg(app.cardObj.effective_radius_m)
+                          : ""
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    visible: app.cardObj && !app.cardObj.gps_on
+                    text: qsTr("GPS выключен — напоминание не сработает само")
+                }
+
+                ComboBox {
+                    id: snoozeCombo
+                    width: parent.width
+                    label: qsTr("Отложить")
+                    menu: ContextMenu {
+                        MenuItem { text: "1 " + qsTr("мин") }
+                        MenuItem { text: "5 " + qsTr("мин") }
+                        MenuItem { text: "10 " + qsTr("мин") }
+                        MenuItem { text: "15 " + qsTr("мин") }
+                    }
+                }
+
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Отложить")
+                    onClicked: app.snoozeCard([1, 5, 10, 15][snoozeCombo.currentIndex])
+                }
             }
         }
         onAccepted: app.finishCard()

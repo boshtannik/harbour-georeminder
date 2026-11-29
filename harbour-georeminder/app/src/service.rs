@@ -13,6 +13,29 @@ use georeminder_core::{
     Result,
 };
 
+/// Идентификатор из формы: пустое поле и `0` означают новую запись.
+/// Движок выдаёт id начиная с единицы, поэтому `0` не может быть существующей
+/// записью — раньше это превращало создание точки в редактирование id 0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EditTarget {
+    New,
+    Existing(u64),
+}
+
+/// Разбор id из QString-моста. Неположительные и битые значения не считаются
+/// существующей записью.
+pub fn parse_positive_id(text: &str) -> Option<u64> {
+    text.trim().parse::<u64>().ok().filter(|id| *id > 0)
+}
+
+/// Единое место, где форма решает: добавить запись или изменить существующую.
+pub fn parse_edit_target(text: &str) -> EditTarget {
+    match parse_positive_id(text) {
+        Some(id) => EditTarget::Existing(id),
+        None => EditTarget::New,
+    }
+}
+
 /// Headless application service. Wires the pure core to storage, history and
 /// a pluggable location source. The QML bridge (M6) will talk only to this.
 pub struct Service<C, S>
@@ -194,7 +217,7 @@ mod tests {
 
     use georeminder_core::{
         clock::Clock,
-        model::{PointId, RadiusMeters, ReminderState, Repeat, Trigger},
+        model::{PointId, RadiusMeters, ReminderSound, ReminderState, Repeat, Trigger},
         traits::LocationSample,
     };
 
@@ -296,8 +319,122 @@ mod tests {
             radius_m: RadiusMeters::new(100).unwrap(),
             trigger: Trigger::Arrival,
             repeat: Repeat::EveryTime,
+            sound: ReminderSound::MiLaLaLa,
         });
         service.reminders()[0].id
+    }
+
+    #[test]
+    fn id_zero_is_not_an_existing_record() {
+        assert_eq!(parse_positive_id("0"), None);
+        assert_eq!(parse_positive_id(" 0 "), None);
+        assert_eq!(parse_positive_id("00"), None);
+        assert_eq!(parse_positive_id(""), None);
+        assert_eq!(parse_positive_id("abc"), None);
+        assert_eq!(parse_positive_id("-1"), None);
+        assert_eq!(parse_positive_id(" 7 "), Some(7));
+    }
+
+    #[test]
+    fn edit_target_treats_zero_and_empty_as_new() {
+        // QML передавал "0" для новой записи — это не должно быть редактированием.
+        assert_eq!(parse_edit_target("0"), EditTarget::New);
+        assert_eq!(parse_edit_target(""), EditTarget::New);
+        assert_eq!(parse_edit_target("12"), EditTarget::Existing(12));
+    }
+
+    #[test]
+    fn update_point_with_zero_id_creates_nothing() {
+        let root = temp_root();
+        let clock = SharedClock::at(1_000);
+        let source = MutableSource::new(GpsState::On);
+        let mut service = make_service(&root, &clock, &source);
+
+        let events = service.dispatch(Cmd::UpdatePoint {
+            id: PointId::new(0),
+            name: "Дом".into(),
+            lat: 46.6247,
+            lon: 7.9916,
+        });
+        assert!(events.is_empty());
+        assert!(service.points().is_empty());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn new_point_from_zero_id_is_added_and_persisted() {
+        let root = temp_root();
+        let clock = SharedClock::at(1_000);
+        let source = MutableSource::new(GpsState::On);
+        let mut service = make_service(&root, &clock, &source);
+
+        // Ровно тот путь, который раньше ломался: id "0" из формы.
+        let events = match parse_edit_target("0") {
+            EditTarget::New => service.dispatch(Cmd::AddPoint {
+                name: "Дом".into(),
+                lat: 46.6247,
+                lon: 7.9916,
+            }),
+            EditTarget::Existing(id) => service.dispatch(Cmd::UpdatePoint {
+                id: PointId::new(id),
+                name: "Дом".into(),
+                lat: 46.6247,
+                lon: 7.9916,
+            }),
+        };
+        assert!(!events.is_empty(), "создание точки должно менять данные");
+        assert_eq!(service.points().len(), 1);
+        assert_eq!(service.points()[0].id, PointId::new(1));
+        assert_eq!(service.points()[0].name, "Дом");
+
+        let mut reloaded = make_service(&root, &clock, &source);
+        reloaded.load().unwrap();
+        assert_eq!(reloaded.points().len(), 1);
+        assert_eq!(reloaded.points()[0].name, "Дом");
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn new_reminder_from_zero_id_is_added_and_persisted() {
+        let root = temp_root();
+        let clock = SharedClock::at(1_000);
+        let source = MutableSource::new(GpsState::On);
+        let mut service = make_service(&root, &clock, &source);
+        service.dispatch(Cmd::AddPoint {
+            name: "Дом".into(),
+            lat: 46.6247,
+            lon: 7.9916,
+        });
+
+        let events = match parse_edit_target("0") {
+            EditTarget::New => service.dispatch(Cmd::AddReminder {
+                text: "Покормить собаку".into(),
+                point_id: PointId::new(1),
+                radius_m: RadiusMeters::new(150).unwrap(),
+                trigger: Trigger::Arrival,
+                repeat: Repeat::EveryTime,
+                sound: ReminderSound::Rising,
+            }),
+            EditTarget::Existing(id) => service.dispatch(Cmd::UpdateReminder {
+                id: ReminderId::new(id),
+                text: "Покормить собаку".into(),
+                point_id: PointId::new(1),
+                radius_m: RadiusMeters::new(150).unwrap(),
+                trigger: Trigger::Arrival,
+                repeat: Repeat::EveryTime,
+                sound: ReminderSound::Rising,
+            }),
+        };
+        assert!(!events.is_empty(), "создание напоминания должно менять данные");
+        assert_eq!(service.reminders().len(), 1);
+        assert_eq!(service.reminders()[0].id, ReminderId::new(1));
+
+        let mut reloaded = make_service(&root, &clock, &source);
+        reloaded.load().unwrap();
+        assert_eq!(reloaded.reminders().len(), 1);
+        assert_eq!(reloaded.reminders()[0].text, "Покормить собаку");
+        assert_eq!(reloaded.reminders()[0].sound, ReminderSound::Rising);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

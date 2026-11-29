@@ -138,6 +138,47 @@ impl Point {
     }
 }
 
+/// Звук срабатывания. Хранится прямо в напоминании, поэтому старые JSON
+/// без поля `sound` читаются как `mi_la_la_la`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ReminderSound {
+    /// Ми + ля, ля, ля — четыре сигнала с равными паузами.
+    #[default]
+    MiLaLaLa,
+    /// Два коротких высоких сигнала.
+    DoubleBeep,
+    /// Три восходящих ноты.
+    Rising,
+}
+
+impl ReminderSound {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ReminderSound::MiLaLaLa => "mi_la_la_la",
+            ReminderSound::DoubleBeep => "double_beep",
+            ReminderSound::Rising => "rising",
+        }
+    }
+
+    pub fn file_name(self) -> &'static str {
+        match self {
+            ReminderSound::MiLaLaLa => "mi_la_la_la.wav",
+            ReminderSound::DoubleBeep => "double_beep.wav",
+            ReminderSound::Rising => "rising.wav",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text.trim() {
+            "mi_la_la_la" => Some(ReminderSound::MiLaLaLa),
+            "double_beep" => Some(ReminderSound::DoubleBeep),
+            "rising" => Some(ReminderSound::Rising),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Reminder {
     pub id: ReminderId,
@@ -146,6 +187,8 @@ pub struct Reminder {
     pub radius_m: RadiusMeters,
     pub trigger: Trigger,
     pub repeat: Repeat,
+    #[serde(default)]
+    pub sound: ReminderSound,
     pub state: ReminderState,
 }
 
@@ -164,6 +207,7 @@ impl Reminder {
             radius_m,
             trigger,
             repeat: Repeat::default(),
+            sound: ReminderSound::default(),
             state: ReminderState::Active,
         }
     }
@@ -184,6 +228,51 @@ mod tests {
         );
         assert_eq!(reminder.repeat, Repeat::EveryTime);
         assert_eq!(reminder.state, ReminderState::Active);
+    }
+
+    #[test]
+    fn default_sound_is_mi_la_la_la() {
+        let reminder = Reminder::new(
+            ReminderId::new(1),
+            "Покормить собаку",
+            PointId::new(2),
+            RadiusMeters::DEFAULT,
+            Trigger::Arrival,
+        );
+        assert_eq!(reminder.sound, ReminderSound::MiLaLaLa);
+        assert_eq!(ReminderSound::default().file_name(), "mi_la_la_la.wav");
+    }
+
+    #[test]
+    fn sound_ids_are_exhaustive_and_stable() {
+        for sound in [
+            ReminderSound::MiLaLaLa,
+            ReminderSound::DoubleBeep,
+            ReminderSound::Rising,
+        ] {
+            assert_eq!(ReminderSound::parse(sound.as_str()), Some(sound));
+        }
+        assert_eq!(ReminderSound::parse(""), None);
+        assert_eq!(ReminderSound::parse("unknown"), None);
+        assert_eq!(
+            serde_json::to_value(ReminderSound::Rising).unwrap(),
+            serde_json::json!("rising")
+        );
+    }
+
+    #[test]
+    fn old_reminder_json_without_sound_still_loads() {
+        let reminder = Reminder::new(
+            ReminderId::new(5),
+            "Вынести мусор",
+            PointId::new(1),
+            RadiusMeters::DEFAULT,
+            Trigger::Arrival,
+        );
+        let mut value = serde_json::to_value(&reminder).unwrap();
+        value.as_object_mut().unwrap().remove("sound");
+        let back: Reminder = serde_json::from_value(value).unwrap();
+        assert_eq!(back.sound, ReminderSound::MiLaLaLa);
     }
 
     #[test]
