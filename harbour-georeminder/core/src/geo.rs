@@ -384,43 +384,27 @@ fn parse_dms_coords(input: &str) -> Option<GeoCoords> {
     Some(GeoCoords::new(lat, lon, None))
 }
 
-const GEOHASH_ALPHABET: &[u8] = b"0123456789bcdefghjkmnpqrstuvwxyz";
-
-/// Decode a geohash to the centre of its cell. No network, no dependency.
+/// Decode a geohash to the centre of its cell using the georust crate.
+/// The length guard keeps ordinary words from being mistaken for a geohash.
 fn parse_geohash(input: &str) -> Option<(f64, f64)> {
     let hash = input.trim().to_ascii_lowercase();
     if !(4..=12).contains(&hash.len()) || !hash.bytes().any(|byte| byte.is_ascii_lowercase()) {
         return None;
     }
-    let (mut lat_min, mut lat_max) = (-90.0, 90.0);
-    let (mut lon_min, mut lon_max) = (-180.0, 180.0);
-    let mut longitude_bit = true;
-    for byte in hash.bytes() {
-        let value = GEOHASH_ALPHABET.iter().position(|&candidate| candidate == byte)? as u8;
-        for mask in [16u8, 8, 4, 2, 1] {
-            let upper = value & mask != 0;
-            if longitude_bit {
-                let mid = (lon_min + lon_max) / 2.0;
-                if upper {
-                    lon_min = mid;
-                } else {
-                    lon_max = mid;
-                }
-            } else {
-                let mid = (lat_min + lat_max) / 2.0;
-                if upper {
-                    lat_min = mid;
-                } else {
-                    lat_max = mid;
-                }
-            }
-            longitude_bit = !longitude_bit;
-        }
-    }
-    let lat = (lat_min + lat_max) / 2.0;
-    let lon = (lon_min + lon_max) / 2.0;
+    let (coord, _, _) = geohash::decode(&hash).ok()?;
+    let (lat, lon) = (coord.y, coord.x);
     validate_coords(lat, lon).ok()?;
     Some((lat, lon))
+}
+
+/// MGRS grid reference (e.g. `18TWL8566411315`) via geoconvert.
+fn parse_mgrs(input: &str) -> Option<GeoCoords> {
+    let text = input.trim().replace(' ', "");
+    let mgrs: geoconvert::Mgrs = text.parse().ok()?;
+    let latlon = mgrs.to_latlon();
+    let (lat, lon) = (latlon.latitude(), latlon.longitude());
+    validate_coords(lat, lon).ok()?;
+    Some(GeoCoords::new(lat, lon, None))
 }
 
 const UTM_BANDS: &[u8] = b"CDEFGHJKLMNPQRSTUVWX";
@@ -445,66 +429,21 @@ fn parse_utm_coords(input: &str) -> Option<GeoCoords> {
         return None;
     }
     let easting = parts[1].trim_start_matches(['E', 'e']).parse::<f64>().ok()?;
-    let mut northing = parts[2]
+    let northing = parts[2]
         .trim_start_matches(['N', 'n'])
         .parse::<f64>()
         .ok()?;
     if !(0.0..1_000_000.0).contains(&easting) || !(0.0..10_001_000.0).contains(&northing) {
         return None;
     }
-    let southern = band <= b'M';
-    if southern {
-        northing -= 10_000_000.0;
-        if northing < 0.0 {
-            return None;
-        }
-    }
 
-    // WGS84 inverse UTM projection (Snyder series, millimetre-level here).
-    const A: f64 = 6_378_137.0;
-    const F: f64 = 1.0 / 298.257_223_563;
-    const E2: f64 = F * (2.0 - F);
-    const EP2: f64 = E2 / (1.0 - E2);
-    const K0: f64 = 0.999_6;
-
-    let auxiliary = (1.0 - E2).sqrt();
-    let e1 = (1.0 - auxiliary) / (1.0 + auxiliary);
-    let meridional_arc = northing / K0;
-    let mu = meridional_arc
-        / (A * (1.0 - E2 / 4.0 - 3.0 * E2.powi(2) / 64.0 - 5.0 * E2.powi(3) / 256.0));
-    let phi1 = mu
-        + (3.0 * e1 / 2.0 - 27.0 * e1.powi(3) / 32.0) * (2.0 * mu).sin()
-        + (21.0 * e1.powi(2) / 16.0 - 55.0 * e1.powi(4) / 32.0) * (4.0 * mu).sin()
-        + (151.0 * e1.powi(3) / 96.0) * (6.0 * mu).sin()
-        + (1097.0 * e1.powi(4) / 512.0) * (8.0 * mu).sin();
-    let sin1 = phi1.sin();
-    let c1 = EP2 * phi1.cos().powi(2);
-    let t1 = phi1.tan().powi(2);
-    let n1 = A / (1.0 - E2 * sin1 * sin1).sqrt();
-    let r1 = A * (1.0 - E2) / (1.0 - E2 * sin1 * sin1).powf(1.5);
-    let d = (easting - 500_000.0) / (n1 * K0);
-    let lat_rad = phi1
-        - (n1 * phi1.tan() / r1)
-            * (d * d / 2.0
-                - (5.0 + 3.0 * t1 + 10.0 * c1 - 4.0 * c1 * c1 - 9.0 * EP2) * d.powi(4) / 24.0
-                + (61.0 + 90.0 * t1 + 298.0 * c1 + 45.0 * t1 * t1 - 252.0 * EP2 - 3.0 * c1 * c1)
-                    * d.powi(6)
-                    / 720.0);
-    let central_meridian = ((zone as f64 - 1.0) * 6.0 - 180.0 + 3.0).to_radians();
-    let lon_rad = central_meridian
-        + (d - (1.0 + 2.0 * t1 + c1) * d.powi(3) / 6.0
-            + (5.0 - 2.0 * c1 + 28.0 * t1 - 3.0 * c1 * c1 + 8.0 * EP2 + 24.0 * t1 * t1)
-                * d.powi(5)
-                / 120.0)
-            / phi1.cos();
-    let lat = lat_rad.to_degrees();
-    let mut lon = lon_rad.to_degrees();
-    while lon > 180.0 {
-        lon -= 360.0;
-    }
-    while lon < -180.0 {
-        lon += 360.0;
-    }
+    // Inverse UTM projection comes from geoconvert (a port of GeographicLib).
+    // Its northing already includes the 10 Mm false northing for southern bands.
+    let northp = band > b'M';
+    let utm = geoconvert::UtmUps::create(i32::from(zone), northp, easting, northing).ok()?;
+    let latlon = utm.to_latlon();
+    let lat = latlon.latitude();
+    let lon = latlon.longitude();
     validate_coords(lat, lon).ok()?;
 
     let band_index = UTM_BANDS.iter().position(|&candidate| candidate == band)? as f64;
@@ -640,6 +579,9 @@ pub fn parse_location_input(input: &str) -> Result<GeoCoords> {
         return Ok(coords);
     }
     if let Ok(coords) = parse_coords_text(trimmed) {
+        return Ok(coords);
+    }
+    if let Some(coords) = parse_mgrs(trimmed) {
         return Ok(coords);
     }
     if let Some((lat, lon)) = parse_geohash(trimmed) {
@@ -857,6 +799,15 @@ mod tests {
         let (lat, lon) = parsed("33T 485234 5183456");
         assert!((lat - 46.80449).abs() < 0.001);
         assert!((lon - 14.80648).abs() < 0.001);
+    }
+
+    #[test]
+    fn parses_mgrs_reference() {
+        for input in ["18TWL8566411315", "18T WL 85664 11315"] {
+            let (lat, lon) = parsed(input);
+            assert!((lat - 40.748333).abs() < 0.001, "input: {input}");
+            assert!((lon + 73.985278).abs() < 0.001, "input: {input}");
+        }
     }
 
     #[test]

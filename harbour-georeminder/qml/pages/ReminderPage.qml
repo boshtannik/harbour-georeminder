@@ -29,6 +29,10 @@ Dialog {
     property string selectedRepeat: "every_time"
     property string selectedSound: "mi_la_la_la"
 
+    // Пока формы инициализируются, Silica меняет currentIndex сам; не даём
+    // этим перезаписать значения, загруженные из сохранённого напоминания.
+    property bool initializing: true
+
     readonly property var radiusValues: [50, 100, 150, 300, 500]
     readonly property var triggerValues: ["arrival", "departure", "both"]
     readonly property var repeatValues: ["every_time", "once"]
@@ -42,6 +46,15 @@ Dialog {
         selectedSound = soundValues.indexOf(editSound) >= 0 ? editSound : soundValues[0]
         var ids = app.points.map(function(point) { return point.id })
         selectedPointIndex = editId !== 0 ? Math.max(0, ids.indexOf(editPointId)) : 0
+
+        // Silica задаёт currentIndex внутри ComboBoxController при завершении
+        // компонента и рвёт декларативную привязку. Восстанавливаем выбор явно.
+        pointCombo.currentIndex = selectedPointIndex
+        radiusCombo.currentIndex = Math.max(0, radiusValues.indexOf(selectedRadius))
+        triggerCombo.currentIndex = Math.max(0, triggerValues.indexOf(selectedTrigger))
+        repeatCombo.currentIndex = Math.max(0, repeatValues.indexOf(selectedRepeat))
+        soundCombo.currentIndex = Math.max(0, soundValues.indexOf(selectedSound))
+        initializing = false
     }
 
     function pointId() {
@@ -76,7 +89,6 @@ Dialog {
                 id: pointCombo
                 width: parent.width
                 label: qsTr("Точка")
-                currentIndex: selectedPointIndex
                 enabled: app.points.length > 0
                 menu: ContextMenu {
                     Repeater {
@@ -84,7 +96,9 @@ Dialog {
                         MenuItem { text: modelData.name }
                     }
                 }
-                onCurrentIndexChanged: selectedPointIndex = currentIndex
+                onCurrentIndexChanged: {
+                    if (!initializing && currentIndex >= 0) selectedPointIndex = currentIndex
+                }
             }
 
             Button {
@@ -94,9 +108,9 @@ Dialog {
             }
 
             ComboBox {
+                id: radiusCombo
                 width: parent.width
                 label: qsTr("Радиус")
-                currentIndex: radiusValues.indexOf(selectedRadius)
                 menu: ContextMenu {
                     MenuItem { text: "50 " + qsTr("м") }
                     MenuItem { text: "100 " + qsTr("м") }
@@ -104,7 +118,9 @@ Dialog {
                     MenuItem { text: "300 " + qsTr("м") }
                     MenuItem { text: "500 " + qsTr("м") }
                 }
-                onCurrentIndexChanged: selectedRadius = radiusValues[currentIndex]
+                onCurrentIndexChanged: {
+                    if (!initializing && currentIndex >= 0) selectedRadius = radiusValues[currentIndex]
+                }
             }
 
             Label {
@@ -122,39 +138,43 @@ Dialog {
             }
 
             ComboBox {
+                id: triggerCombo
                 width: parent.width
                 label: qsTr("Когда")
-                currentIndex: triggerValues.indexOf(selectedTrigger)
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Прибытие") }
                     MenuItem { text: qsTr("Уход") }
                     MenuItem { text: qsTr("Оба") }
                 }
-                onCurrentIndexChanged: selectedTrigger = triggerValues[currentIndex]
+                onCurrentIndexChanged: {
+                    if (!initializing && currentIndex >= 0) selectedTrigger = triggerValues[currentIndex]
+                }
             }
 
             ComboBox {
+                id: repeatCombo
                 width: parent.width
                 label: qsTr("Повтор")
-                currentIndex: repeatValues.indexOf(selectedRepeat)
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Каждый раз") }
                     MenuItem { text: qsTr("Один раз") }
                 }
-                onCurrentIndexChanged: selectedRepeat = repeatValues[currentIndex]
+                onCurrentIndexChanged: {
+                    if (!initializing && currentIndex >= 0) selectedRepeat = repeatValues[currentIndex]
+                }
             }
 
             ComboBox {
+                id: soundCombo
                 width: parent.width
                 label: qsTr("Звук")
-                currentIndex: soundValues.indexOf(selectedSound)
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Ми + ля-ля-ля") }
                     MenuItem { text: qsTr("Двойной сигнал") }
                     MenuItem { text: qsTr("Восходящий") }
                 }
                 onCurrentIndexChanged: {
-                    if (currentIndex >= 0) selectedSound = soundValues[currentIndex]
+                    if (!initializing && currentIndex >= 0) selectedSound = soundValues[currentIndex]
                 }
             }
 

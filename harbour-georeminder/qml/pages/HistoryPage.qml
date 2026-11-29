@@ -60,16 +60,28 @@ Page {
 
     Dialog {
         id: confirmDialog
-        DialogHeader {
-            title: qsTr("Очистить историю?")
-            acceptText: qsTr("Очистить")
-            cancelText: qsTr("Отмена")
-        }
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
-            wrapMode: Text.Wrap
-            text: qsTr("Записи исчезнут из списка. Напоминания не изменятся.")
+        SilicaFlickable {
+            anchors.fill: parent
+            contentHeight: confirmColumn.height
+
+            Column {
+                id: confirmColumn
+                width: parent.width
+                spacing: Theme.paddingMedium
+
+                DialogHeader {
+                    title: qsTr("Очистить историю?")
+                    acceptText: qsTr("Очистить")
+                    cancelText: qsTr("Отмена")
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    wrapMode: Text.Wrap
+                    text: qsTr("Записи исчезнут из списка. Напоминания не изменятся.")
+                }
+            }
         }
         onAccepted: {
             bridge.clear_history()
