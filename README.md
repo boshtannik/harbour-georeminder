@@ -18,6 +18,9 @@ Save a point (your home, a shop, a gas station), attach a reminder with a radius
 
 - Add a point from GPS, from a copied `geo:` link, or by pasting coordinates — one line is enough.
 - Create a reminder in a couple of taps: pick a point, set the radius and the trigger.
+- Choose one of six alert sounds, including louder and more insistent options.
+- Let the alert play once, or repeat every 3 seconds until you dismiss the card.
+- Turn on vibration so a reminder in your pocket is easier to notice.
 - When it fires, mark it done or snooze it for 1, 5, 10 or 15 minutes.
 - Manage everything with simple swipes and dropdowns, designed for one-handed use.
 
@@ -26,7 +29,7 @@ Coordinates can be entered as `lat, lon`, `geo:` links, Google Maps / OSM links,
 ## Install
 
 ```sh
-devel-su rpm -Uvh harbour-georeminder-1.0.0-1.aarch64.rpm
+devel-su rpm -Uvh harbour-georeminder-1.1.0-1.aarch64.rpm
 ```
 
 The ready-made RPM for Sailfish OS 5.1 (aarch64) is attached to the

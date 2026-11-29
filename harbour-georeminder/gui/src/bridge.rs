@@ -9,8 +9,8 @@ use georeminder_core::{
     events::{Event, WatcherStopReason},
     geo::{haversine_m, parse_location_input},
     model::{
-        PointId, RadiusMeters, ReminderId, ReminderSound, ReminderState, Repeat, SnoozeMinutes,
-        Trigger,
+        AlertMode, PointId, RadiusMeters, ReminderId, ReminderSound, ReminderState, Repeat,
+        SnoozeMinutes, Trigger,
     },
     settings::{effective_radius, PollInterval},
     store::JsonStore,
@@ -35,6 +35,8 @@ struct ReminderView {
     trigger: String,
     repeat: String,
     sound: String,
+    alert_mode: String,
+    vibrate: bool,
     state: String,
     until_unix_secs: Option<i64>,
 }
@@ -57,6 +59,8 @@ struct Card {
     is_test: bool,
     gps_on: bool,
     sound: String,
+    alert_mode: String,
+    vibrate: bool,
 }
 
 #[derive(Serialize)]
@@ -132,6 +136,18 @@ fn parse_repeat(text: &str) -> Option<Repeat> {
 
 fn parse_sound(text: &str) -> ReminderSound {
     ReminderSound::parse(text).unwrap_or_default()
+}
+
+fn parse_alert_mode(text: &str) -> Option<AlertMode> {
+    AlertMode::parse(text)
+}
+
+fn parse_bool(text: &str) -> Option<bool> {
+    match text.trim() {
+        "true" | "1" => Some(true),
+        "false" | "0" => Some(false),
+        _ => None,
+    }
 }
 
 fn parse_snooze(text: &str) -> Option<SnoozeMinutes> {
@@ -379,6 +395,8 @@ pub struct AppBridge {
         trigger: QString,
         repeat: QString,
         sound: QString,
+        alert_mode: QString,
+        vibrate: QString,
     ) -> QString {
         let text = text.to_string();
         let Some(raw_point_id) = parse_positive_id(&point_id.to_string()) else {
@@ -400,6 +418,12 @@ pub struct AppBridge {
             None => return self.fail("Неверный повтор"),
         };
         let sound = parse_sound(&sound.to_string());
+        let Some(alert_mode) = parse_alert_mode(&alert_mode.to_string()) else {
+            return self.fail("Неверный режим сигнала");
+        };
+        let Some(vibrate) = parse_bool(&vibrate.to_string()) else {
+            return self.fail("Неверная вибрация");
+        };
         let events = match self.service.as_mut() {
             Some(service) => match parse_edit_target(&id.to_string()) {
                 EditTarget::New => {
@@ -410,6 +434,8 @@ pub struct AppBridge {
                         trigger,
                         repeat,
                         sound,
+                        alert_mode,
+                        vibrate,
                     })
                 }
                 EditTarget::Existing(raw_id) => {
@@ -421,6 +447,8 @@ pub struct AppBridge {
                         trigger,
                         repeat,
                         sound,
+                        alert_mode,
+                        vibrate,
                     })
                 }
             },
@@ -447,10 +475,21 @@ pub struct AppBridge {
     }),
 
     /// «Проверить» на несохранённой форме: карточка без записи и без истории.
-    preview_card: qt_method!(fn preview_card(&mut self, text: QString, point_name: QString, radius: QString, trigger: QString, sound: QString) {
+    preview_card: qt_method!(fn preview_card(
+        &mut self,
+        text: QString,
+        point_name: QString,
+        radius: QString,
+        trigger: QString,
+        sound: QString,
+        alert_mode: QString,
+        vibrate: QString,
+    ) {
         let trigger = parse_trigger(&trigger.to_string()).unwrap_or(Trigger::Arrival);
         let radius = radius.to_string().trim().parse::<u32>().unwrap_or(150);
         let sound = parse_sound(&sound.to_string());
+        let alert_mode = parse_alert_mode(&alert_mode.to_string()).unwrap_or_default();
+        let vibrate = parse_bool(&vibrate.to_string()).unwrap_or(false);
         let multiplier = self
             .service
             .as_ref()
@@ -470,6 +509,8 @@ pub struct AppBridge {
             is_test: true,
             gps_on: self.location.gps_state() == GpsState::On,
             sound: sound.as_str().to_string(),
+            alert_mode: alert_mode.as_str().to_string(),
+            vibrate,
         };
         self.publish_card(&card);
     }),
@@ -602,6 +643,8 @@ impl AppBridge {
                     is_test,
                     gps_on: self.location.gps_state() == GpsState::On,
                     sound: reminder.sound.as_str().to_string(),
+                    alert_mode: reminder.alert_mode.as_str().to_string(),
+                    vibrate: reminder.vibrate,
                 }
             };
             self.publish_card(&card);
@@ -644,6 +687,8 @@ impl AppBridge {
                     trigger: trigger_text(reminder.trigger).to_string(),
                     repeat: repeat_text(reminder.repeat).to_string(),
                     sound: reminder.sound.as_str().to_string(),
+                    alert_mode: reminder.alert_mode.as_str().to_string(),
+                    vibrate: reminder.vibrate,
                     state: state.to_string(),
                     until_unix_secs: until,
                 }

@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::model::{
-    PointId, RadiusMeters, ReminderId, ReminderSound, Repeat, SnoozeMinutes, Trigger,
+    AlertMode, PointId, RadiusMeters, ReminderId, ReminderSound, Repeat, SnoozeMinutes, Trigger,
 };
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -28,6 +28,8 @@ pub enum Cmd {
         trigger: Trigger,
         repeat: Repeat,
         sound: ReminderSound,
+        alert_mode: AlertMode,
+        vibrate: bool,
     },
     UpdateReminder {
         id: ReminderId,
@@ -37,6 +39,8 @@ pub enum Cmd {
         trigger: Trigger,
         repeat: Repeat,
         sound: ReminderSound,
+        alert_mode: AlertMode,
+        vibrate: bool,
     },
     DeleteReminder {
         id: ReminderId,
@@ -100,6 +104,8 @@ mod tests {
                 trigger: Trigger::Arrival,
                 repeat: Repeat::EveryTime,
                 sound: ReminderSound::MiLaLaLa,
+                alert_mode: AlertMode::Once,
+                vibrate: false,
             },
             Cmd::UpdateReminder {
                 id: ReminderId::new(2),
@@ -109,6 +115,8 @@ mod tests {
                 trigger: Trigger::Departure,
                 repeat: Repeat::Once,
                 sound: ReminderSound::Rising,
+                alert_mode: AlertMode::UntilDismissed,
+                vibrate: true,
             },
             Cmd::DeleteReminder {
                 id: ReminderId::new(2),

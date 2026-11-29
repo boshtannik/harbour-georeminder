@@ -8,8 +8,8 @@ use crate::{
     events::{Event, WatcherStopReason},
     geo::{haversine_m, validate_coords},
     model::{
-        Point, PointId, RadiusMeters, Reminder, ReminderId, ReminderSound, ReminderState, Repeat,
-        SnoozeMinutes, Trigger,
+        AlertMode, Point, PointId, RadiusMeters, Reminder, ReminderId, ReminderSound, ReminderState,
+        Repeat, SnoozeMinutes, Trigger,
     },
     settings::{effective_radius, PollInterval},
     traits::{GpsState, LocationSample},
@@ -179,6 +179,8 @@ impl Engine {
         trigger: Trigger,
         repeat: Repeat,
         sound: ReminderSound,
+        alert_mode: AlertMode,
+        vibrate: bool,
     ) -> Result<ReminderId> {
         if !self.points.iter().any(|p| p.id == point_id) {
             return Err(CoreError::new("point not found"));
@@ -188,6 +190,8 @@ impl Engine {
         let mut reminder = Reminder::new(id, text, point_id, radius_m, trigger);
         reminder.repeat = repeat;
         reminder.sound = sound;
+        reminder.alert_mode = alert_mode;
+        reminder.vibrate = vibrate;
         self.reminders.push(reminder);
         Ok(id)
     }
@@ -202,6 +206,8 @@ impl Engine {
         trigger: Trigger,
         repeat: Repeat,
         sound: ReminderSound,
+        alert_mode: AlertMode,
+        vibrate: bool,
     ) -> Result<()> {
         if !self.points.iter().any(|p| p.id == point_id) {
             return Err(CoreError::new("point not found"));
@@ -217,6 +223,8 @@ impl Engine {
         reminder.trigger = trigger;
         reminder.repeat = repeat;
         reminder.sound = sound;
+        reminder.alert_mode = alert_mode;
+        reminder.vibrate = vibrate;
         Ok(())
     }
 
@@ -420,7 +428,18 @@ impl Engine {
                 trigger,
                 repeat,
                 sound,
-            } => match self.add_reminder(text, point_id, radius_m, trigger, repeat, sound) {
+                alert_mode,
+                vibrate,
+            } => match self.add_reminder(
+                text,
+                point_id,
+                radius_m,
+                trigger,
+                repeat,
+                sound,
+                alert_mode,
+                vibrate,
+            ) {
                 Ok(_) => vec![Event::DataChanged],
                 Err(error) => {
                     warn!("add_reminder failed: {}", error.message());
@@ -435,7 +454,19 @@ impl Engine {
                 trigger,
                 repeat,
                 sound,
-            } => match self.update_reminder(id, text, point_id, radius_m, trigger, repeat, sound) {
+                alert_mode,
+                vibrate,
+            } => match self.update_reminder(
+                id,
+                text,
+                point_id,
+                radius_m,
+                trigger,
+                repeat,
+                sound,
+                alert_mode,
+                vibrate,
+            ) {
                 Ok(()) => vec![Event::DataChanged],
                 Err(error) => {
                     warn!("update_reminder failed: {}", error.message());
@@ -517,6 +548,8 @@ mod tests {
                     trigger,
                     repeat,
                     ReminderSound::default(),
+                    AlertMode::Once,
+                    false,
                 )
                 .expect("reminder added")
         }
@@ -713,6 +746,8 @@ mod tests {
                 Trigger::Arrival,
                 Repeat::EveryTime,
                 ReminderSound::default(),
+                AlertMode::Once,
+                false,
             )
             .unwrap();
 

@@ -217,7 +217,7 @@ mod tests {
 
     use georeminder_core::{
         clock::Clock,
-        model::{PointId, RadiusMeters, ReminderSound, ReminderState, Repeat, Trigger},
+        model::{AlertMode, PointId, RadiusMeters, ReminderSound, ReminderState, Repeat, Trigger},
         traits::LocationSample,
     };
 
@@ -320,6 +320,8 @@ mod tests {
             trigger: Trigger::Arrival,
             repeat: Repeat::EveryTime,
             sound: ReminderSound::MiLaLaLa,
+            alert_mode: AlertMode::Once,
+            vibrate: false,
         });
         service.reminders()[0].id
     }
@@ -414,6 +416,8 @@ mod tests {
                 trigger: Trigger::Arrival,
                 repeat: Repeat::EveryTime,
                 sound: ReminderSound::Rising,
+                alert_mode: AlertMode::UntilDismissed,
+                vibrate: true,
             }),
             EditTarget::Existing(id) => service.dispatch(Cmd::UpdateReminder {
                 id: ReminderId::new(id),
@@ -423,6 +427,8 @@ mod tests {
                 trigger: Trigger::Arrival,
                 repeat: Repeat::EveryTime,
                 sound: ReminderSound::Rising,
+                alert_mode: AlertMode::UntilDismissed,
+                vibrate: true,
             }),
         };
         assert!(!events.is_empty(), "создание напоминания должно менять данные");
@@ -434,6 +440,8 @@ mod tests {
         assert_eq!(reloaded.reminders().len(), 1);
         assert_eq!(reloaded.reminders()[0].text, "Покормить собаку");
         assert_eq!(reloaded.reminders()[0].sound, ReminderSound::Rising);
+        assert_eq!(reloaded.reminders()[0].alert_mode, AlertMode::UntilDismissed);
+        assert!(reloaded.reminders()[0].vibrate);
         std::fs::remove_dir_all(&root).unwrap();
     }
 

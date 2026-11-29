@@ -11,7 +11,8 @@ Dialog {
         bridge.save_reminder(
             editId !== 0 ? String(editId) : "",
             textField.text, pointId(),
-            String(selectedRadius), selectedTrigger, selectedRepeat, selectedSound)
+            String(selectedRadius), selectedTrigger, selectedRepeat, selectedSound,
+            selectedAlertMode, selectedVibrate ? "true" : "false")
         app.refresh()
     }
 
@@ -22,12 +23,16 @@ Dialog {
     property string editTrigger: "arrival"
     property string editRepeat: "every_time"
     property string editSound: "mi_la_la_la"
+    property string editAlertMode: "once"
+    property bool editVibrate: false
 
     property int selectedPointIndex: 0
     property int selectedRadius: 150
     property string selectedTrigger: "arrival"
     property string selectedRepeat: "every_time"
     property string selectedSound: "mi_la_la_la"
+    property string selectedAlertMode: "once"
+    property bool selectedVibrate: false
 
     // Пока формы инициализируются, Silica меняет currentIndex сам; не даём
     // этим перезаписать значения, загруженные из сохранённого напоминания.
@@ -36,7 +41,10 @@ Dialog {
     readonly property var radiusValues: [50, 100, 150, 300, 500]
     readonly property var triggerValues: ["arrival", "departure", "both"]
     readonly property var repeatValues: ["every_time", "once"]
-    readonly property var soundValues: ["mi_la_la_la", "double_beep", "rising"]
+    readonly property var soundValues: [
+        "mi_la_la_la", "double_beep", "rising", "urgent_beeps", "siren", "bell"
+    ]
+    readonly property var alertModeValues: ["once", "until_dismissed"]
 
     Component.onCompleted: {
         bridge.clear_error()
@@ -44,6 +52,9 @@ Dialog {
         selectedTrigger = editId !== 0 ? editTrigger : "arrival"
         selectedRepeat = editId !== 0 ? editRepeat : "every_time"
         selectedSound = soundValues.indexOf(editSound) >= 0 ? editSound : soundValues[0]
+        selectedAlertMode = editId !== 0 && alertModeValues.indexOf(editAlertMode) >= 0
+                            ? editAlertMode : alertModeValues[0]
+        selectedVibrate = editId !== 0 && editVibrate
         var ids = app.points.map(function(point) { return point.id })
         selectedPointIndex = editId !== 0 ? Math.max(0, ids.indexOf(editPointId)) : 0
 
@@ -54,6 +65,8 @@ Dialog {
         triggerCombo.currentIndex = Math.max(0, triggerValues.indexOf(selectedTrigger))
         repeatCombo.currentIndex = Math.max(0, repeatValues.indexOf(selectedRepeat))
         soundCombo.currentIndex = Math.max(0, soundValues.indexOf(selectedSound))
+        alertModeCombo.currentIndex = Math.max(0, alertModeValues.indexOf(selectedAlertMode))
+        vibrateSwitch.checked = selectedVibrate
         initializing = false
     }
 
@@ -172,9 +185,37 @@ Dialog {
                     MenuItem { text: qsTr("Ми + ля-ля-ля") }
                     MenuItem { text: qsTr("Двойной сигнал") }
                     MenuItem { text: qsTr("Восходящий") }
+                    MenuItem { text: qsTr("Настойчивый") }
+                    MenuItem { text: qsTr("Сирена") }
+                    MenuItem { text: qsTr("Колокольчик") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0) selectedSound = soundValues[currentIndex]
+                }
+            }
+
+            ComboBox {
+                id: alertModeCombo
+                width: parent.width
+                label: qsTr("Сигнал")
+                menu: ContextMenu {
+                    MenuItem { text: qsTr("Один раз") }
+                    MenuItem { text: qsTr("Пока не отключу") }
+                }
+                onCurrentIndexChanged: {
+                    if (!initializing && currentIndex >= 0)
+                        selectedAlertMode = alertModeValues[currentIndex]
+                }
+            }
+
+            TextSwitch {
+                id: vibrateSwitch
+                width: parent.width
+                text: qsTr("Вибрация")
+                description: qsTr("Поможет заметить напоминание в кармане")
+                checked: selectedVibrate
+                onCheckedChanged: {
+                    if (!initializing) selectedVibrate = checked
                 }
             }
 
@@ -197,7 +238,8 @@ Dialog {
                     bridge.preview_card(
                         textField.text || qsTr("Например, Покормить собаку"),
                         names[Math.min(selectedPointIndex, names.length - 1)] || "",
-                        String(selectedRadius), selectedTrigger, selectedSound)
+                        String(selectedRadius), selectedTrigger, selectedSound,
+                        selectedAlertMode, selectedVibrate ? "true" : "false")
                 }
             }
         }

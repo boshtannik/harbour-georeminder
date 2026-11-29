@@ -1,6 +1,6 @@
 Name:       harbour-georeminder
 Summary:    Geo reminders for Sailfish OS
-Version:    1.0.0
+Version:    1.1.0
 Release:    1
 Group:      Qt/Qt
 License:    MIT
@@ -10,6 +10,7 @@ Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp
 Requires:   qt5-qtpositioning
 Requires:   qt5-qtmultimedia
+Requires:   qt5-qtfeedback
 BuildRequires:  rust
 BuildRequires:  cargo
 BuildRequires:  pkgconfig(Qt5Core)

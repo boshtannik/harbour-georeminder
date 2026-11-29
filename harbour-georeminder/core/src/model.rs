@@ -150,6 +150,12 @@ pub enum ReminderSound {
     DoubleBeep,
     /// Три восходящих ноты.
     Rising,
+    /// Четыре частых гудка — заметнее обычного.
+    UrgentBeeps,
+    /// Двухтоновый переключающийся сигнал.
+    Siren,
+    /// Два высоких затухающих тона, как колокольчик.
+    Bell,
 }
 
 impl ReminderSound {
@@ -158,6 +164,9 @@ impl ReminderSound {
             ReminderSound::MiLaLaLa => "mi_la_la_la",
             ReminderSound::DoubleBeep => "double_beep",
             ReminderSound::Rising => "rising",
+            ReminderSound::UrgentBeeps => "urgent_beeps",
+            ReminderSound::Siren => "siren",
+            ReminderSound::Bell => "bell",
         }
     }
 
@@ -166,6 +175,9 @@ impl ReminderSound {
             ReminderSound::MiLaLaLa => "mi_la_la_la.wav",
             ReminderSound::DoubleBeep => "double_beep.wav",
             ReminderSound::Rising => "rising.wav",
+            ReminderSound::UrgentBeeps => "urgent_beeps.wav",
+            ReminderSound::Siren => "siren.wav",
+            ReminderSound::Bell => "bell.wav",
         }
     }
 
@@ -174,6 +186,38 @@ impl ReminderSound {
             "mi_la_la_la" => Some(ReminderSound::MiLaLaLa),
             "double_beep" => Some(ReminderSound::DoubleBeep),
             "rising" => Some(ReminderSound::Rising),
+            "urgent_beeps" => Some(ReminderSound::UrgentBeeps),
+            "siren" => Some(ReminderSound::Siren),
+            "bell" => Some(ReminderSound::Bell),
+            _ => None,
+        }
+    }
+}
+
+/// Поведение сигнала при срабатывании. Не путать с `Repeat`: `Repeat`
+/// управляет повтором самого напоминания, а `AlertMode` — звуком карточки.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AlertMode {
+    /// Звук (и вибрация) проигрываются один раз.
+    #[default]
+    Once,
+    /// Звук повторяется, пока пользователь не закроет карточку.
+    UntilDismissed,
+}
+
+impl AlertMode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            AlertMode::Once => "once",
+            AlertMode::UntilDismissed => "until_dismissed",
+        }
+    }
+
+    pub fn parse(text: &str) -> Option<Self> {
+        match text.trim() {
+            "once" => Some(AlertMode::Once),
+            "until_dismissed" => Some(AlertMode::UntilDismissed),
             _ => None,
         }
     }
@@ -189,6 +233,10 @@ pub struct Reminder {
     pub repeat: Repeat,
     #[serde(default)]
     pub sound: ReminderSound,
+    #[serde(default)]
+    pub alert_mode: AlertMode,
+    #[serde(default)]
+    pub vibrate: bool,
     pub state: ReminderState,
 }
 
@@ -208,6 +256,8 @@ impl Reminder {
             trigger,
             repeat: Repeat::default(),
             sound: ReminderSound::default(),
+            alert_mode: AlertMode::default(),
+            vibrate: false,
             state: ReminderState::Active,
         }
     }
@@ -249,6 +299,9 @@ mod tests {
             ReminderSound::MiLaLaLa,
             ReminderSound::DoubleBeep,
             ReminderSound::Rising,
+            ReminderSound::UrgentBeeps,
+            ReminderSound::Siren,
+            ReminderSound::Bell,
         ] {
             assert_eq!(ReminderSound::parse(sound.as_str()), Some(sound));
         }
@@ -261,7 +314,33 @@ mod tests {
     }
 
     #[test]
-    fn old_reminder_json_without_sound_still_loads() {
+    fn alert_modes_are_exhaustive_and_stable() {
+        for mode in [AlertMode::Once, AlertMode::UntilDismissed] {
+            assert_eq!(AlertMode::parse(mode.as_str()), Some(mode));
+        }
+        assert_eq!(AlertMode::parse(""), None);
+        assert_eq!(AlertMode::parse("loop"), None);
+        assert_eq!(
+            serde_json::to_value(AlertMode::UntilDismissed).unwrap(),
+            serde_json::json!("until_dismissed")
+        );
+    }
+
+    #[test]
+    fn defaults_are_safe_for_old_reminders() {
+        let reminder = Reminder::new(
+            ReminderId::new(1),
+            "Покормить собаку",
+            PointId::new(2),
+            RadiusMeters::DEFAULT,
+            Trigger::Arrival,
+        );
+        assert_eq!(reminder.alert_mode, AlertMode::Once);
+        assert!(!reminder.vibrate);
+    }
+
+    #[test]
+    fn old_reminder_json_without_new_fields_still_loads() {
         let reminder = Reminder::new(
             ReminderId::new(5),
             "Вынести мусор",
@@ -270,9 +349,14 @@ mod tests {
             Trigger::Arrival,
         );
         let mut value = serde_json::to_value(&reminder).unwrap();
-        value.as_object_mut().unwrap().remove("sound");
+        let object = value.as_object_mut().unwrap();
+        object.remove("sound");
+        object.remove("alert_mode");
+        object.remove("vibrate");
         let back: Reminder = serde_json::from_value(value).unwrap();
         assert_eq!(back.sound, ReminderSound::MiLaLaLa);
+        assert_eq!(back.alert_mode, AlertMode::Once);
+        assert!(!back.vibrate);
     }
 
     #[test]
@@ -315,6 +399,8 @@ mod tests {
         );
         let value = serde_json::to_value(&reminder).unwrap();
         assert_eq!(value["repeat"].as_str(), Some("every_time"));
+        assert_eq!(value["alert_mode"].as_str(), Some("once"));
+        assert_eq!(value["vibrate"], serde_json::json!(false));
         assert_eq!(value["trigger"].as_str(), Some("departure"));
         assert_eq!(value["state"].as_str(), Some("active"));
 

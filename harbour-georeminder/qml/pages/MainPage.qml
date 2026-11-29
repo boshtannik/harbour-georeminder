@@ -83,7 +83,9 @@ Page {
                 editRadius: modelData.radius_m,
                 editTrigger: modelData.trigger,
                 editRepeat: modelData.repeat,
-                editSound: modelData.sound
+                editSound: modelData.sound,
+                editAlertMode: modelData.alert_mode,
+                editVibrate: modelData.vibrate
             })
 
             menu: ContextMenu {
@@ -91,7 +93,9 @@ Page {
                     text: qsTr("Проверить")
                     onClicked: bridge.preview_card(
                         modelData.text, modelData.point_name,
-                        String(modelData.radius_m), modelData.trigger, modelData.sound)
+                        String(modelData.radius_m), modelData.trigger, modelData.sound,
+                        modelData.alert_mode,
+                        modelData.vibrate ? "true" : "false")
                 }
                 MenuItem {
                     text: qsTr("Удалить")

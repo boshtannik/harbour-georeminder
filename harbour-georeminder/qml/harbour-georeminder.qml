@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import QtPositioning 5.2
 import QtMultimedia 5.0
+import QtFeedback 5.0
 import Nemo.Notifications 1.0
 import Nemo.KeepAlive 1.2
 import Nemo.Configuration 1.0
@@ -61,6 +62,9 @@ ApplicationWindow {
     function soundFile(sound) {
         if (sound === "double_beep") return "double_beep.wav"
         if (sound === "rising") return "rising.wav"
+        if (sound === "urgent_beeps") return "urgent_beeps.wav"
+        if (sound === "siren") return "siren.wav"
+        if (sound === "bell") return "bell.wav"
         return "mi_la_la_la.wav"
     }
 
@@ -68,10 +72,8 @@ ApplicationWindow {
         return Qt.resolvedUrl("sounds/" + soundFile(sound))
     }
 
-    // Notification.sound хочет путь без схемы file://.
-    function soundPath(sound) {
-        return soundUrl(sound).toString().replace("file://", "")
-    }
+    // Звук проигрывает только SoundEffect ниже: Notification.sound добавил бы
+    // вторую копию того же WAV, и они наложились бы друг на друга.
 
     function playSound(sound) {
         if (sound === "double_beep") {
@@ -80,10 +82,35 @@ ApplicationWindow {
         } else if (sound === "rising") {
             soundRising.stop()
             soundRising.play()
+        } else if (sound === "urgent_beeps") {
+            soundUrgent.stop()
+            soundUrgent.play()
+        } else if (sound === "siren") {
+            soundSiren.stop()
+            soundSiren.play()
+        } else if (sound === "bell") {
+            soundBell.stop()
+            soundBell.play()
         } else {
             soundMi.stop()
             soundMi.play()
         }
+    }
+
+    function playVibration() {
+        haptics.stop()
+        haptics.start()
+    }
+
+    function stopAlert() {
+        alertLoopTimer.stop()
+        haptics.stop()
+        soundMi.stop()
+        soundDouble.stop()
+        soundRising.stop()
+        soundUrgent.stop()
+        soundSiren.stop()
+        soundBell.stop()
     }
 
     function refresh() {
@@ -106,15 +133,18 @@ ApplicationWindow {
             notify.body = card.text
             notify.previewSummary = card.title
             notify.previewBody = card.text
-            notify.sound = app.soundPath(card.sound)
             notify.publish()
+            app.stopAlert()
             app.playSound(card.sound)
+            if (card.vibrate) app.playVibration()
+            if (card.alert_mode === "until_dismissed") alertLoopTimer.start()
             if (!cardDialog.active) cardDialog.open()
         }
     }
 
     function finishCard() {
         if (!cardObj) return
+        app.stopAlert()
         if (cardObj.is_test) bridge.dismiss_card()
         else bridge.done(String(cardObj.reminder_id))
         cardObj = null
@@ -123,6 +153,7 @@ ApplicationWindow {
 
     function snoozeCard(minutes) {
         if (!cardObj) return
+        app.stopAlert()
         if (!cardObj.is_test) bridge.snooze(String(cardObj.reminder_id), String(minutes))
         else bridge.dismiss_card()
         cardObj = null
@@ -194,6 +225,34 @@ ApplicationWindow {
     SoundEffect { id: soundMi; source: app.soundUrl("mi_la_la_la") }
     SoundEffect { id: soundDouble; source: app.soundUrl("double_beep") }
     SoundEffect { id: soundRising; source: app.soundUrl("rising") }
+    SoundEffect { id: soundUrgent; source: app.soundUrl("urgent_beeps") }
+    SoundEffect { id: soundSiren; source: app.soundUrl("siren") }
+    SoundEffect { id: soundBell; source: app.soundUrl("bell") }
+
+    HapticsEffect {
+        id: haptics
+        attackIntensity: 0.0
+        attackTime: 100
+        intensity: 1.0
+        duration: 350
+        fadeIntensity: 0.0
+        fadeTime: 100
+    }
+
+    Timer {
+        id: alertLoopTimer
+        interval: 3000
+        repeat: true
+        running: false
+        onTriggered: {
+            if (!cardObj || cardObj.alert_mode !== "until_dismissed") {
+                stop()
+                return
+            }
+            app.playSound(cardObj.sound)
+            if (cardObj.vibrate) app.playVibration()
+        }
+    }
 
     Notification {
         id: notify
@@ -314,6 +373,7 @@ ApplicationWindow {
         }
         onAccepted: app.finishCard()
         onRejected: {
+            app.stopAlert()
             bridge.dismiss_card()
             cardObj = null
         }
