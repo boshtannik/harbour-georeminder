@@ -86,23 +86,23 @@ Dialog {
             spacing: Theme.paddingMedium
 
             DialogHeader {
-                title: editId !== 0 ? qsTr("Изменить напоминание") : qsTr("Новое напоминание")
-                acceptText: qsTr("Сохранить")
-                cancelText: qsTr("Отмена")
+                title: editId !== 0 ? qsTr("Edit reminder") : qsTr("New reminder")
+                acceptText: qsTr("Save")
+                cancelText: qsTr("Cancel")
             }
 
             TextField {
                 id: textField
                 width: parent.width
-                placeholderText: qsTr("Например, Покормить собаку")
-                label: qsTr("Текст")
+                placeholderText: qsTr("E.g. Feed the dog")
+                label: qsTr("Text")
                 text: editText
             }
 
             ComboBox {
                 id: pointCombo
                 width: parent.width
-                label: qsTr("Локация")
+                label: qsTr("Location")
                 enabled: app.points.length > 0
                 menu: ContextMenu {
                     Repeater {
@@ -117,20 +117,20 @@ Dialog {
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Новая локация")
+                text: qsTr("New location")
                 onClicked: pageStack.push(app.pointPage)
             }
 
             ComboBox {
                 id: radiusCombo
                 width: parent.width
-                label: qsTr("Радиус")
+                label: qsTr("Radius")
                 menu: ContextMenu {
-                    MenuItem { text: "50 " + qsTr("м") }
-                    MenuItem { text: "100 " + qsTr("м") }
-                    MenuItem { text: "150 " + qsTr("м") }
-                    MenuItem { text: "300 " + qsTr("м") }
-                    MenuItem { text: "500 " + qsTr("м") }
+                    MenuItem { text: "50 " + qsTr("m") }
+                    MenuItem { text: "100 " + qsTr("m") }
+                    MenuItem { text: "150 " + qsTr("m") }
+                    MenuItem { text: "300 " + qsTr("m") }
+                    MenuItem { text: "500 " + qsTr("m") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0) selectedRadius = radiusValues[currentIndex]
@@ -147,18 +147,18 @@ Dialog {
                     var secs = String(app.settings.poll_interval || "s30")
                     var multiplier = secs === "s120" ? 3 : (secs === "s60" ? 2 : (secs === "s30" ? 1.5 : 1))
                     return selectedRadius + " м → " + Math.round(selectedRadius * multiplier)
-                           + " м (" + qsTr("эффективный радиус") + ")"
+                           + " м (" + qsTr("effective radius") + ")"
                 }
             }
 
             ComboBox {
                 id: triggerCombo
                 width: parent.width
-                label: qsTr("Когда")
+                label: qsTr("When")
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Прибытие") }
-                    MenuItem { text: qsTr("Уход") }
-                    MenuItem { text: qsTr("Оба") }
+                    MenuItem { text: qsTr("Arrival") }
+                    MenuItem { text: qsTr("Departure") }
+                    MenuItem { text: qsTr("Both") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0) selectedTrigger = triggerValues[currentIndex]
@@ -168,10 +168,10 @@ Dialog {
             ComboBox {
                 id: repeatCombo
                 width: parent.width
-                label: qsTr("Повтор")
+                label: qsTr("Repeat")
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Каждый раз") }
-                    MenuItem { text: qsTr("Один раз") }
+                    MenuItem { text: qsTr("Every time") }
+                    MenuItem { text: qsTr("Once") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0) selectedRepeat = repeatValues[currentIndex]
@@ -181,14 +181,14 @@ Dialog {
             ComboBox {
                 id: soundCombo
                 width: parent.width
-                label: qsTr("Звук")
+                label: qsTr("Sound")
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Ми + ля-ля-ля") }
-                    MenuItem { text: qsTr("Двойной сигнал") }
-                    MenuItem { text: qsTr("Восходящий") }
-                    MenuItem { text: qsTr("Настойчивый") }
-                    MenuItem { text: qsTr("Сирена") }
-                    MenuItem { text: qsTr("Колокольчик") }
+                    MenuItem { text: qsTr("Mi + la-la-la") }
+                    MenuItem { text: qsTr("Double beep") }
+                    MenuItem { text: qsTr("Rising") }
+                    MenuItem { text: qsTr("Urgent") }
+                    MenuItem { text: qsTr("Siren") }
+                    MenuItem { text: qsTr("Bell") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0) selectedSound = soundValues[currentIndex]
@@ -198,10 +198,10 @@ Dialog {
             ComboBox {
                 id: alertModeCombo
                 width: parent.width
-                label: qsTr("Сигнал")
+                label: qsTr("Alert")
                 menu: ContextMenu {
-                    MenuItem { text: qsTr("Один раз") }
-                    MenuItem { text: qsTr("Пока не выключу") }
+                    MenuItem { text: qsTr("Once") }
+                    MenuItem { text: qsTr("Until dismissed") }
                 }
                 onCurrentIndexChanged: {
                     if (!initializing && currentIndex >= 0)
@@ -212,8 +212,8 @@ Dialog {
             TextSwitch {
                 id: vibrateSwitch
                 width: parent.width
-                text: qsTr("Вибрация")
-                description: qsTr("Поможет заметить напоминание в кармане")
+                text: qsTr("Vibration")
+                description: qsTr("Helps you notice a reminder in your pocket")
                 checked: selectedVibrate
                 onCheckedChanged: {
                     if (!initializing) selectedVibrate = checked
@@ -232,12 +232,12 @@ Dialog {
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Проверить")
+                text: qsTr("Test")
                 enabled: app.points.length > 0
                 onClicked: {
                     var names = app.points.map(function(point) { return point.name })
                     bridge.preview_card(
-                        textField.text || qsTr("Например, Покормить собаку"),
+                        textField.text || qsTr("E.g. Feed the dog"),
                         names[Math.min(selectedPointIndex, names.length - 1)] || "",
                         String(selectedRadius), selectedTrigger, selectedSound,
                         selectedAlertMode, selectedVibrate ? "true" : "false")

@@ -30,7 +30,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
-                text: qsTr("Включите геолокацию в настройках устройства")
+                text: qsTr("Turn on location in device settings")
             }
 
             Label {
@@ -40,10 +40,10 @@ Page {
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
                 text: app.nearby ? app.nearby.name + " · " + app.nearby.distance_m + " м"
-                                 : qsTr("Рядом нет локаций")
+                                 : qsTr("No locations nearby")
             }
 
-            SectionHeader { text: qsTr("Напоминания") }
+            SectionHeader { text: qsTr("Reminders") }
         }
 
         delegate: ListItem {
@@ -91,14 +91,14 @@ Page {
             menu: ContextMenu {
                 MenuItem {
                     visible: modelData.state === "done"
-                    text: qsTr("Вернуть в работу")
+                    text: qsTr("Back to work")
                     onClicked: {
                         bridge.reactivate_reminder(String(modelData.id))
                         app.refresh()
                     }
                 }
                 MenuItem {
-                    text: qsTr("Проверить")
+                    text: qsTr("Test")
                     onClicked: bridge.preview_card(
                         modelData.text, modelData.point_name,
                         String(modelData.radius_m), modelData.trigger, modelData.sound,
@@ -106,8 +106,8 @@ Page {
                         modelData.vibrate ? "true" : "false")
                 }
                 MenuItem {
-                    text: qsTr("Удалить")
-                    onClicked: remorse.execute(item, qsTr("Удаление напоминания"), function() {
+                    text: qsTr("Delete")
+                    onClicked: remorse.execute(item, qsTr("Deleting reminder"), function() {
                         bridge.delete_reminder(String(modelData.id))
                         app.refresh()
                     })
@@ -117,16 +117,16 @@ Page {
 
         ViewPlaceholder {
             enabled: app.reminders.length === 0
-            text: qsTr("Напоминаний нет")
-            hintText: qsTr("Потяните вниз, чтобы добавить напоминание")
+            text: qsTr("No reminders")
+            hintText: qsTr("Pull down to add a reminder")
         }
 
         // Jack: «Добавить напоминание» — самый последний пункт верхнего меню.
         PullDownMenu {
-            MenuItem { text: qsTr("История"); onClicked: pageStack.push(app.historyPage) }
-            MenuItem { text: qsTr("Настройки"); onClicked: pageStack.push(app.settingsPage) }
-            MenuItem { text: qsTr("Локации"); onClicked: pageStack.push(app.pointsPage) }
-            MenuItem { text: qsTr("Добавить напоминание"); onClicked: pageStack.push(app.reminderPage) }
+            MenuItem { text: qsTr("History"); onClicked: pageStack.push(app.historyPage) }
+            MenuItem { text: qsTr("Settings"); onClicked: pageStack.push(app.settingsPage) }
+            MenuItem { text: qsTr("Locations"); onClicked: pageStack.push(app.pointsPage) }
+            MenuItem { text: qsTr("Add reminder"); onClicked: pageStack.push(app.reminderPage) }
         }
     }
 }

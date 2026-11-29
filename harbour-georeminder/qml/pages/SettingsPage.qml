@@ -15,18 +15,18 @@ Page {
             width: parent.width
             spacing: Theme.paddingMedium
 
-            PageHeader { title: qsTr("Настройки") }
+            PageHeader { title: qsTr("Settings") }
 
             ComboBox {
                 width: parent.width
-                label: qsTr("Частота слежения")
+                label: qsTr("Poll interval")
                 currentIndex: pollValues.indexOf(Number(String(app.settings.poll_interval || "s30").replace("s", "")))
                 menu: ContextMenu {
-                    MenuItem { text: "1 " + qsTr("с") }
-                    MenuItem { text: "5 " + qsTr("с") }
-                    MenuItem { text: "30 " + qsTr("с") }
-                    MenuItem { text: "60 " + qsTr("с") }
-                    MenuItem { text: "120 " + qsTr("с") }
+                    MenuItem { text: "1 " + qsTr("s") }
+                    MenuItem { text: "5 " + qsTr("s") }
+                    MenuItem { text: "30 " + qsTr("s") }
+                    MenuItem { text: "60 " + qsTr("s") }
+                    MenuItem { text: "120 " + qsTr("s") }
                 }
                 onCurrentIndexChanged: {
                     if (currentIndex < 0) return
@@ -45,11 +45,11 @@ Page {
                     var secs = String(app.settings.poll_interval || "s30")
                     var multipliers = { s1: "×1", s5: "×1", s30: "×1,5", s60: "×2", s120: "×3" }
                     var hints = {
-                        s1: qsTr("точно, батарея расходуется быстро"),
-                        s5: qsTr("почти так же точно, заметно экономнее"),
-                        s30: qsTr("экономно, вход заметим с задержкой"),
-                        s60: qsTr("сильная экономия, возможны пропуски"),
-                        s120: qsTr("максимальная экономия, пропуски вероятны")
+                        s1: qsTr("accurate, drains battery quickly"),
+                        s5: qsTr("almost as accurate, noticeably more economical"),
+                        s30: qsTr("economical, entry detected with a delay"),
+                        s60: qsTr("big saving, possible misses"),
+                        s120: qsTr("maximum saving, misses likely")
                     }
                     return secs.replace("s", "") + " с · радиус "
                            + (multipliers[secs] || "×1") + " · " + (hints[secs] || hints.s5)
@@ -62,12 +62,12 @@ Page {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("Увеличение радиуса компенсирует задержку опроса, но не гарантию: ошибка GPS может быть 50–100 м и больше. При быстром движении напоминание может не сработать.")
+                text: qsTr("A larger radius compensates for the poll delay, but is no guarantee: GPS error can be 50–100 m or more. While moving fast, a reminder may not fire.")
             }
 
             TextSwitch {
                 id: warnSwitch
-                text: qsTr("Предупреждать о выключенном GPS")
+                text: qsTr("Warn when GPS is off")
                 checked: app.settings.warn_gps_off !== false
                 onCheckedChanged: {
                     if (checked !== (app.settings.warn_gps_off !== false))
@@ -75,7 +75,7 @@ Page {
                 }
             }
 
-            SectionHeader { text: qsTr("О приложении") }
+            SectionHeader { text: qsTr("About") }
 
             Label {
                 x: Theme.horizontalPageMargin
@@ -83,7 +83,7 @@ Page {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("GeoRemind — гео-напоминания для Sailfish OS. Без сети, карты и аккаунта: только текст, координаты и GPS.")
+                text: qsTr("GeoRemind — geo reminders for Sailfish OS. No network, map or account: just text, coordinates and GPS.")
             }
         }
     }

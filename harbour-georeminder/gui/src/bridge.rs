@@ -55,7 +55,7 @@ struct Card {
     reminder_id: u64,
     point_name: String,
     text: String,
-    title: String,
+    trigger: String,
     effective_radius_m: u32,
     is_test: bool,
     gps_on: bool,
@@ -89,14 +89,6 @@ fn trigger_text(trigger: Trigger) -> &'static str {
         Trigger::Arrival => "arrival",
         Trigger::Departure => "departure",
         Trigger::Both => "both",
-    }
-}
-
-fn trigger_title(trigger: Trigger) -> &'static str {
-    match trigger {
-        Trigger::Arrival => "Прибытие",
-        Trigger::Departure => "Уход",
-        Trigger::Both => "Оба",
     }
 }
 
@@ -286,7 +278,7 @@ pub struct AppBridge {
             }
             Err(error) => {
                 log::warn!("bridge: enable_gps failed: {}", error.message());
-                self.set_error(&error.message());
+                self.set_error("gps_enable_failed");
                 QString::from("error")
             }
         }
@@ -337,11 +329,11 @@ pub struct AppBridge {
         let name = name.to_string();
         let lat_value = match lat.to_string().trim().parse::<f64>() {
             Ok(value) => value,
-            Err(_) => return self.fail("Неверная широта"),
+            Err(_) => return self.fail("invalid_latitude"),
         };
         let lon_value = match lon.to_string().trim().parse::<f64>() {
             Ok(value) => value,
-            Err(_) => return self.fail("Неверная долгота"),
+            Err(_) => return self.fail("invalid_longitude"),
         };
         let events = match self.service.as_mut() {
             Some(service) => match parse_edit_target(&id.to_string()) {
@@ -364,7 +356,7 @@ pub struct AppBridge {
             None => Vec::new(),
         };
         if events.is_empty() {
-            return self.fail("Не удалось сохранить локацию");
+            return self.fail("location_save_failed");
         }
         self.publish_all();
         QString::from("ok")
@@ -372,7 +364,7 @@ pub struct AppBridge {
 
     delete_point: qt_method!(fn delete_point(&mut self, id: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер локации");
+            return self.fail("invalid_location_id");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::DeletePoint {
@@ -398,29 +390,29 @@ pub struct AppBridge {
     ) -> QString {
         let text = text.to_string();
         let Some(raw_point_id) = parse_positive_id(&point_id.to_string()) else {
-            return self.fail("Выберите локацию");
+            return self.fail("select_location");
         };
         let radius_value = match radius.to_string().trim().parse::<u32>() {
             Ok(value) => match RadiusMeters::new(value) {
                 Ok(radius) => radius,
-                Err(error) => return self.fail(error.message()),
+                Err(_) => return self.fail("invalid_radius"),
             },
-            Err(_) => return self.fail("Неверный радиус"),
+            Err(_) => return self.fail("invalid_radius"),
         };
         let trigger = match parse_trigger(&trigger.to_string()) {
             Some(value) => value,
-            None => return self.fail("Неверный триггер"),
+            None => return self.fail("invalid_trigger"),
         };
         let repeat = match parse_repeat(&repeat.to_string()) {
             Some(value) => value,
-            None => return self.fail("Неверный повтор"),
+            None => return self.fail("invalid_repeat"),
         };
         let sound = parse_sound(&sound.to_string());
         let Some(alert_mode) = parse_alert_mode(&alert_mode.to_string()) else {
-            return self.fail("Неверный режим сигнала");
+            return self.fail("invalid_alert_mode");
         };
         let Some(vibrate) = parse_bool(&vibrate.to_string()) else {
-            return self.fail("Неверная вибрация");
+            return self.fail("invalid_vibration");
         };
         let events = match self.service.as_mut() {
             Some(service) => match parse_edit_target(&id.to_string()) {
@@ -453,7 +445,7 @@ pub struct AppBridge {
             None => Vec::new(),
         };
         if events.is_empty() {
-            return self.fail("Не удалось сохранить напоминание");
+            return self.fail("reminder_save_failed");
         }
         self.publish_all();
         QString::from("ok")
@@ -461,7 +453,7 @@ pub struct AppBridge {
 
     delete_reminder: qt_method!(fn delete_reminder(&mut self, id: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер напоминания");
+            return self.fail("invalid_reminder_id");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::DeleteReminder {
@@ -499,7 +491,7 @@ pub struct AppBridge {
             reminder_id: 0,
             point_name: point_name.to_string(),
             text: text.to_string(),
-            title: format!("{} · {}", point_name.to_string(), trigger_title(trigger)),
+            trigger: trigger_text(trigger).to_string(),
             effective_radius_m: effective_radius(
                 RadiusMeters::new(radius).unwrap_or_default(),
                 multiplier,
@@ -515,7 +507,7 @@ pub struct AppBridge {
 
     done: qt_method!(fn done(&mut self, id: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер напоминания");
+            return self.fail("invalid_reminder_id");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::Done {
@@ -530,7 +522,7 @@ pub struct AppBridge {
     /// «Вернуть в работу»: выполненное разовое напоминание снова активно.
     reactivate_reminder: qt_method!(fn reactivate_reminder(&mut self, id: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер напоминания");
+            return self.fail("invalid_reminder_id");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::Reactivate {
@@ -543,10 +535,10 @@ pub struct AppBridge {
 
     snooze: qt_method!(fn snooze(&mut self, id: QString, minutes: QString) -> QString {
         let Some(raw_id) = parse_positive_id(&id.to_string()) else {
-            return self.fail("Неверный номер напоминания");
+            return self.fail("invalid_reminder_id");
         };
         let Some(value) = parse_snooze(&minutes.to_string()) else {
-            return self.fail("Неверное время отложки");
+            return self.fail("invalid_snooze_time");
         };
         if let Some(service) = self.service.as_mut() {
             service.dispatch(georeminder_core::commands::Cmd::Snooze {
@@ -566,7 +558,7 @@ pub struct AppBridge {
 
     set_poll: qt_method!(fn set_poll(&mut self, seconds: QString) -> QString {
         let Some(interval) = parse_poll(&seconds.to_string()) else {
-            return self.fail("Неверная частота слежения");
+            return self.fail("invalid_poll_interval");
         };
         if let Some(service) = self.service.as_mut() {
             service.set_poll_interval(interval);
@@ -596,9 +588,10 @@ pub struct AppBridge {
 }
 
 impl AppBridge {
-    fn fail(&mut self, message: &str) -> QString {
-        log::warn!("bridge: {message}");
-        self.set_error(message);
+    /// `code` — стабильный ключ; QML переводит его через `errorLabel()`.
+    fn fail(&mut self, code: &str) -> QString {
+        log::warn!("bridge: {code}");
+        self.set_error(code);
         QString::from("error")
     }
 
@@ -650,7 +643,7 @@ impl AppBridge {
                     reminder_id: reminder_id.get(),
                     point_name: point_name.clone(),
                     text: reminder.text.clone(),
-                    title: format!("{} · {}", point_name, trigger_title(*trigger)),
+                    trigger: trigger_text(*trigger).to_string(),
                     effective_radius_m: *effective_radius_m,
                     is_test,
                     gps_on: self.location.gps_state() == GpsState::On,

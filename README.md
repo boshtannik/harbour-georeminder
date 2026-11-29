@@ -26,10 +26,14 @@ Save a location (your home, a shop, a gas station), attach a reminder with a rad
 
 Coordinates can be entered as `lat, lon`, `geo:` links, Google Maps / OSM links, DMS, geohash, UTM or MGRS.
 
+## Languages
+
+The interface follows the device locale. English is the source and fallback language, so any string without a translation is shown in English. Ready-made catalogs are included for Russian, French, German and Finnish.
+
 ## Install
 
 ```sh
-devel-su rpm -Uvh harbour-georeminder-1.1.1-1.aarch64.rpm
+devel-su rpm -Uvh harbour-georeminder-1.2.0-1.aarch64.rpm
 ```
 
 The ready-made RPM for Sailfish OS 5.1 (aarch64) is attached to the

@@ -62,24 +62,52 @@ ApplicationWindow {
     }
 
     function statusLabel() {
-        if (statusText === "watching") return qsTr("Сторожит · геолокация включена")
+        if (statusText === "watching") return qsTr("Watching · location on")
         // Оба выключенных состояния означают одно: переключатель в шторке
         // выключен. Чип GPS может при этом оставаться запита́нным.
         if (statusText === "gps_off" || statusText === "no_permission")
-            return qsTr("Не сторожит · геолокация выключена")
-        return qsTr("Не сторожит")
+            return qsTr("Not watching · location off")
+        return qsTr("Not watching")
     }
 
     function triggerLabel(value) {
-        if (value === "arrival") return qsTr("Прибытие")
-        if (value === "departure") return qsTr("Уход")
-        return qsTr("Оба")
+        if (value === "arrival") return qsTr("Arrival")
+        if (value === "departure") return qsTr("Departure")
+        return qsTr("Both")
     }
 
     function actionLabel(value) {
-        if (value === "fired") return qsTr("сработало")
-        if (value === "done") return qsTr("готово")
-        return qsTr("отложено")
+        if (value === "fired") return qsTr("fired")
+        if (value === "done") return qsTr("ready")
+        return qsTr("snoozed")
+    }
+
+    // Rust отдаёт стабильные коды ошибок, а не готовый текст,
+    // чтобы их можно было перевести каталогами Qt вместе с остальным UI.
+    function errorLabel(code) {
+        if (code === "invalid_latitude") return qsTr("Invalid latitude")
+        if (code === "invalid_longitude") return qsTr("Invalid longitude")
+        if (code === "location_save_failed") return qsTr("Could not save location")
+        if (code === "invalid_location_id") return qsTr("Invalid location number")
+        if (code === "select_location") return qsTr("Select a location")
+        if (code === "invalid_radius") return qsTr("Invalid radius")
+        if (code === "invalid_trigger") return qsTr("Invalid trigger")
+        if (code === "invalid_repeat") return qsTr("Invalid repeat setting")
+        if (code === "invalid_alert_mode") return qsTr("Invalid alert mode")
+        if (code === "invalid_vibration") return qsTr("Invalid vibration setting")
+        if (code === "reminder_save_failed") return qsTr("Could not save reminder")
+        if (code === "invalid_reminder_id") return qsTr("Invalid reminder number")
+        if (code === "invalid_snooze_time") return qsTr("Invalid snooze time")
+        if (code === "invalid_poll_interval") return qsTr("Invalid poll interval")
+        if (code === "location_disabled") return qsTr("Location is off in device settings")
+        if (code === "gps_enable_failed") return qsTr("Could not turn on location")
+        return code
+    }
+
+    // Заголовок карточки собирается здесь: Rust отдаёт код триггера,
+    // а перевод триггера живёт в каталогах локализации.
+    function cardTitle(card) {
+        return card.point_name + " · " + app.triggerLabel(card.trigger)
     }
 
     function formatTime(unixSecs) {
@@ -90,11 +118,11 @@ ApplicationWindow {
     function reminderStateText(reminder) {
         if (reminder.state === "done") {
             var at = reminder.done_at_unix_secs ? " · " + formatTime(reminder.done_at_unix_secs) : ""
-            return qsTr("выполнено") + at
+            return qsTr("done") + at
         }
         if (reminder.state === "snoozed" && reminder.until_unix_secs)
-            return qsTr("отложено до") + " " + formatTime(reminder.until_unix_secs)
-        return qsTr("активно")
+            return qsTr("snoozed until") + " " + formatTime(reminder.until_unix_secs)
+        return qsTr("active")
     }
 
     function soundFile(sound) {
@@ -162,8 +190,8 @@ ApplicationWindow {
     function warnGpsOff() {
         if (gpsOn || settings.warn_gps_off === false || activeReminderCount() === 0 || gpsWarnShown) return
         gpsWarnShown = true
-        var title = qsTr("GPS выключен")
-        var body = qsTr("Активные напоминания не сработают, пока не включите геолокацию")
+        var title = qsTr("GPS off")
+        var body = qsTr("Active reminders won't fire until you turn on location")
         gpsWarn.summary = title
         gpsWarn.body = body
         gpsWarn.previewSummary = title
@@ -180,7 +208,7 @@ ApplicationWindow {
         try { nearby = JSON.parse(bridge.nearby) } catch (e) { nearby = null }
         statusText = bridge.status
         gpsOn = bridge.gps_on
-        errorText = bridge.error
+        errorText = app.errorLabel(bridge.error)
 
         if (gpsOn) gpsWarnShown = false
         else warnGpsOff()
@@ -190,9 +218,9 @@ ApplicationWindow {
         if (card && card.seq !== lastCardSeq) {
             lastCardSeq = card.seq
             cardObj = card
-            notify.summary = card.title
+            notify.summary = app.cardTitle(card)
             notify.body = card.text
-            notify.previewSummary = card.title
+            notify.previewSummary = app.cardTitle(card)
             notify.previewBody = card.text
             notify.publish()
             app.stopAlert()
@@ -240,7 +268,7 @@ ApplicationWindow {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: app.nearby ? app.nearby.name + " · " + app.nearby.distance_m + " м"
-                                     : qsTr("Локаций рядом нет")
+                                     : qsTr("No locations nearby")
                     font.pixelSize: Theme.fontSizeExtraSmall
                 }
             }
@@ -354,15 +382,15 @@ ApplicationWindow {
 
                 DialogHeader {
                     title: qsTr("GeoRemind")
-                    acceptText: qsTr("Добавить локацию")
-                    cancelText: qsTr("Позже")
+                    acceptText: qsTr("Add location")
+                    cancelText: qsTr("Later")
                 }
 
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     wrapMode: Text.Wrap
-                    text: qsTr("GeoRemind работает по GPS. Разрешите геолокацию и добавьте первую локацию.")
+                    text: qsTr("GeoRemind uses GPS. Allow location access and add your first location.")
                 }
             }
         }
@@ -389,9 +417,9 @@ ApplicationWindow {
                 spacing: Theme.paddingMedium
 
                 DialogHeader {
-                    title: app.cardObj ? app.cardObj.title : ""
-                    acceptText: qsTr("✓ Готово")
-                    cancelText: qsTr("Закрыть")
+                    title: app.cardObj ? app.cardTitle(app.cardObj) : ""
+                    acceptText: qsTr("✓ Done")
+                    cancelText: qsTr("Close")
                 }
 
                 Label {
@@ -409,7 +437,7 @@ ApplicationWindow {
                     font.pixelSize: Theme.fontSizeExtraSmall
                     visible: text !== ""
                     text: app.cardObj && app.cardObj.effective_radius_m > 150
-                          ? qsTr("Эффективный радиус %1 м — точность ниже").arg(app.cardObj.effective_radius_m)
+                          ? qsTr("Effective radius %1 m — lower accuracy").arg(app.cardObj.effective_radius_m)
                           : ""
                 }
 
@@ -419,24 +447,24 @@ ApplicationWindow {
                     wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
                     visible: app.cardObj && !app.cardObj.gps_on
-                    text: qsTr("GPS выключен — напоминание не сработает само")
+                    text: qsTr("GPS off — the reminder won't fire by itself")
                 }
 
                 ComboBox {
                     id: snoozeCombo
                     width: parent.width
-                    label: qsTr("Отложить")
+                    label: qsTr("Snooze")
                     menu: ContextMenu {
-                        MenuItem { text: "1 " + qsTr("мин") }
-                        MenuItem { text: "5 " + qsTr("мин") }
-                        MenuItem { text: "10 " + qsTr("мин") }
-                        MenuItem { text: "15 " + qsTr("мин") }
+                        MenuItem { text: "1 " + qsTr("min") }
+                        MenuItem { text: "5 " + qsTr("min") }
+                        MenuItem { text: "10 " + qsTr("min") }
+                        MenuItem { text: "15 " + qsTr("min") }
                     }
                 }
 
                 Button {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Отложить")
+                    text: qsTr("Snooze")
                     onClicked: app.snoozeCard([1, 5, 10, 15][snoozeCombo.currentIndex])
                 }
             }

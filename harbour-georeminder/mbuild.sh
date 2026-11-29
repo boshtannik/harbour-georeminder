@@ -38,6 +38,8 @@ for size in 86x86 108x108 128x128 172x172; do
     }
 done
 
+"$PROJ/tools/check_translations.sh" --strict
+
 mkdir -p "$OUT" "$CACHE/cargo"
 chmod 777 "$CACHE" "$CACHE/cargo" "$OUT"
 rm -f "$OUT"/*.rpm

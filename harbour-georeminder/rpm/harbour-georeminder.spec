@@ -1,6 +1,6 @@
 Name:       harbour-georeminder
 Summary:    Geo reminders for Sailfish OS
-Version:    1.1.1
+Version:    1.2.0
 Release:    1
 Group:      Qt/Qt
 License:    MIT
@@ -70,6 +70,8 @@ done
 install -Dm 644 harbour-georeminder.desktop -t %{buildroot}%{_datadir}/applications
 install -d %{buildroot}%{_datadir}/%{name}
 cp -r qml %{buildroot}%{_datadir}/%{name}/qml
+install -d %{buildroot}%{_datadir}/%{name}/translations
+install -m 644 translations/*.qm %{buildroot}%{_datadir}/%{name}/translations/
 desktop-file-install --delete-original \
   --dir %{buildroot}%{_datadir}/applications \
   %{buildroot}%{_datadir}/applications/*.desktop
@@ -89,6 +91,7 @@ fi
 %defattr(-,root,root,-)
 %{_bindir}/harbour-georeminder
 %{_datadir}/%{name}/qml
+%{_datadir}/%{name}/translations/*.qm
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/86x86/apps/%{name}.png
 %{_datadir}/icons/hicolor/108x108/apps/%{name}.png

@@ -32,7 +32,7 @@ Dialog {
         if (raw === "") return false
         var parsed = JSON.parse(bridge.parse_location(raw))
         if (!parsed.ok) {
-            if (!automatic) app.errorText = qsTr("Не удалось разобрать координаты из буфера")
+            if (!automatic) app.errorText = qsTr("Could not parse coordinates from clipboard")
             return false
         }
         latField.text = parsed.lat.toFixed(6)
@@ -63,29 +63,29 @@ Dialog {
             spacing: Theme.paddingMedium
 
             DialogHeader {
-                title: editId !== 0 ? qsTr("Изменить локацию") : qsTr("Новая локация")
-                acceptText: qsTr("Сохранить")
-                cancelText: qsTr("Отмена")
+                title: editId !== 0 ? qsTr("Edit location") : qsTr("New location")
+                acceptText: qsTr("Save")
+                cancelText: qsTr("Cancel")
             }
 
             TextField {
                 id: nameField
                 width: parent.width
-                placeholderText: qsTr("Например, Дом")
-                label: qsTr("Имя")
+                placeholderText: qsTr("E.g. Home")
+                label: qsTr("Name")
                 text: initialName
             }
 
-            SectionHeader { text: qsTr("Координаты") }
+            SectionHeader { text: qsTr("Coordinates") }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 enabled: app.gpsOn
-                text: qsTr("Моё местоположение")
+                text: qsTr("My location")
                 onClicked: {
                     var position = JSON.parse(bridge.current_position())
                     if (!position.ok) {
-                        app.errorText = qsTr("Координаты ещё не получены")
+                        app.errorText = qsTr("Position not received yet")
                         return
                     }
                     latField.text = position.lat.toFixed(6)
@@ -100,19 +100,19 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("Включите GPS, чтобы взять текущее местоположение")
+                text: qsTr("Turn on GPS to get your current position")
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Вставить из буфера")
+                text: qsTr("Paste from clipboard")
                 onClicked: page.pasteCoordinates(false)
             }
 
             TextField {
                 id: latField
                 width: parent.width
-                label: qsTr("Широта")
+                label: qsTr("Latitude")
                 placeholderText: "46.6247"
                 text: hasCoords ? initialLat.toFixed(6) : ""
                 inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -122,7 +122,7 @@ Dialog {
             TextField {
                 id: lonField
                 width: parent.width
-                label: qsTr("Долгота")
+                label: qsTr("Longitude")
                 placeholderText: "7.9916"
                 text: hasCoords ? initialLon.toFixed(6) : ""
                 inputMethodHints: Qt.ImhFormattedNumbersOnly
@@ -136,7 +136,7 @@ Dialog {
 
                 Button {
                     width: (parent.width - parent.spacing) / 2
-                    text: qsTr("Выбрать на карте")
+                    text: qsTr("Choose on map")
                     onClicked: {
                         // Открываем карту рядом с текущим местом, если оно уже известно.
                         var position = JSON.parse(bridge.current_position())
@@ -149,7 +149,7 @@ Dialog {
 
                 Button {
                     width: (parent.width - parent.spacing) / 2
-                    text: qsTr("Проверить на карте")
+                    text: qsTr("Check on map")
                     enabled: page.mapUrl() !== ""
                     onClicked: Qt.openUrlExternally(page.mapUrl())
                 }
@@ -161,7 +161,7 @@ Dialog {
                 wrapMode: Text.Wrap
                 color: Theme.secondaryColor
                 font.pixelSize: Theme.fontSizeExtraSmall
-                text: qsTr("Скопированную строку координат GeoRemind распознаёт сам: geo:, ссылку карты, «широта, долгота», градусы/минуты/секунды, геохэш или UTM. «Вставить из буфера» повторяет вставку. «Проверить на карте» покажет введённые координаты. Если разобрать не удалось — введите их вручную.")
+                text: qsTr("GeoRemind recognises copied coordinates itself: geo:, a map link, «latitude, longitude», degrees/minutes/seconds, a geohash or UTM. «Paste from clipboard» repeats the paste. «Check on map» shows the entered coordinates. If parsing fails, enter them manually.")
             }
 
             Label {

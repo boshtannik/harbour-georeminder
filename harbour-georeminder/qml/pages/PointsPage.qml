@@ -9,7 +9,7 @@ Page {
         anchors.fill: parent
         model: app.points
 
-        header: PageHeader { title: qsTr("Локации") }
+        header: PageHeader { title: qsTr("Locations") }
 
         delegate: ListItem {
             id: item
@@ -48,8 +48,8 @@ Page {
 
             menu: ContextMenu {
                 MenuItem {
-                    text: qsTr("Удалить")
-                    onClicked: remorse.execute(item, qsTr("Удаление локации"), function() {
+                    text: qsTr("Delete")
+                    onClicked: remorse.execute(item, qsTr("Deleting location"), function() {
                         bridge.delete_point(String(modelData.id))
                         app.refresh()
                     })
@@ -59,13 +59,13 @@ Page {
 
         ViewPlaceholder {
             enabled: app.points.length === 0
-            text: qsTr("Локаций нет")
-            hintText: qsTr("Потяните вниз, чтобы добавить локацию")
+            text: qsTr("No locations")
+            hintText: qsTr("Pull down to add a location")
         }
 
         // Плюсика больше нет — добавление локации в вытягивающемся меню.
         PullDownMenu {
-            MenuItem { text: qsTr("Добавить локацию"); onClicked: pageStack.push(app.pointPage) }
+            MenuItem { text: qsTr("Add location"); onClicked: pageStack.push(app.pointPage) }
         }
     }
 }

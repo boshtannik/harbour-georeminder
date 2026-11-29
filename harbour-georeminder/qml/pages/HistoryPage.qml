@@ -12,16 +12,16 @@ Page {
         header: Column {
             width: list.width
 
-            PageHeader { title: qsTr("История") }
+            PageHeader { title: qsTr("History") }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Очистить историю")
+                text: qsTr("Clear history")
                 enabled: app.history.length > 0
                 onClicked: confirmDialog.open()
             }
 
-            SectionHeader { text: qsTr("События") }
+            SectionHeader { text: qsTr("Events") }
         }
 
         delegate: ListItem {
@@ -54,7 +54,7 @@ Page {
 
         ViewPlaceholder {
             enabled: app.history.length === 0
-            text: qsTr("История пуста")
+            text: qsTr("History is empty")
         }
     }
 
@@ -70,16 +70,16 @@ Page {
                 spacing: Theme.paddingMedium
 
                 DialogHeader {
-                    title: qsTr("Очистить историю?")
-                    acceptText: qsTr("Очистить")
-                    cancelText: qsTr("Отмена")
+                    title: qsTr("Clear history?")
+                    acceptText: qsTr("Clear")
+                    cancelText: qsTr("Cancel")
                 }
 
                 Label {
                     x: Theme.horizontalPageMargin
                     width: parent.width - 2 * Theme.horizontalPageMargin
                     wrapMode: Text.Wrap
-                    text: qsTr("Записи исчезнут из списка. Напоминания не изменятся.")
+                    text: qsTr("Entries will be removed from the list. Reminders won't change.")
                 }
             }
         }
